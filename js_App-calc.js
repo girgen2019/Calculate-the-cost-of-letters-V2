@@ -17,7 +17,7 @@ import {
   UPLOAD_ATTEMPTS,
   MAX_MUSIC_LENGTH,
 } from './config.js?v=20261119b';
-import { basePrices, fountainsPrice, robinsonPrice } from './domain/pricing.js?v=20261119d';
+import { basePrices, fountainsPrice, robinsonPrice, toByn } from './domain/pricing.js?v=20261201a';
 import { HEART, isHeart, parseInscription } from './domain/inscription.js?v=20261120c';
 
 // The main input, declared explicitly instead of the browser's automatic global for id="input"
@@ -184,17 +184,19 @@ defaultPlace.addEventListener('click', () => {
 });
 
 // Shows the two prices as cards, the price breakdown, the whole inscription and its letter tiles
-function getResult(chars, usdNo, usdYes, bynNo, bynYes, counts) {
+// usdNo / usdYes: the base prices without the Robinson club surcharge
+function getResult(chars, usdNo, usdYes, counts) {
   const venue = addFiveBaks();
-  // BYN keeps the original rounding: rounded-up base + rounded venue surcharge; unknown without a rate
-  const byn = (base) => (USD_RATES ? base + Math.round(venue * USD_RATES) : null);
+  // BYN in one place, domain/pricing.js; null without a rate ("BYN n/a")
+  const bynNo = toByn(usdNo, venue, USD_RATES);
+  const bynYes = toByn(usdYes, venue, USD_RATES);
   // Snapshot for the "Send" dialog: exactly what the cards show
   lastQuote = chars.length
     ? {
         usdNo: usdNo + venue,
         usdYes: usdYes + venue,
-        bynNo: byn(bynNo),
-        bynYes: byn(bynYes),
+        bynNo,
+        bynYes,
         counts:
           (counts.letters ? ruPlural(counts.letters, 'буква', 'буквы', 'букв') : '') +
           (counts.letters && counts.hearts ? ' + ' : '') +
@@ -204,8 +206,8 @@ function getResult(chars, usdNo, usdYes, bynNo, bynYes, counts) {
   renderResult(
     chars,
     [
-      { label: 'Without pyrotechnics', usd: usdNo + venue, byn: byn(bynNo) },
-      { label: 'With pyrotechnics', usd: usdYes + venue, byn: byn(bynYes), accent: true },
+      { label: 'Without pyrotechnics', usd: usdNo + venue, byn: bynNo },
+      { label: 'With pyrotechnics', usd: usdYes + venue, byn: bynYes, accent: true },
     ],
     breakdownRows(counts, venue, usdNo + venue, usdYes + venue),
     counts
@@ -319,15 +321,11 @@ function prepareResult(inscription) {
     doublePyro.checked
   );
 
-  let resultNoPyrotechnicsBYN = Math.ceil(USD_RATES * resultNoPyrotechnics);
-  let resultWithPyrotechnicsBYN = Math.ceil(USD_RATES * resultWithPyrotechnics);
-
+  // BYN is counted in getResult with toByn(), together with the Robinson club surcharge
   getResult(
     chars,
     resultNoPyrotechnics,
     resultWithPyrotechnics,
-    resultNoPyrotechnicsBYN,
-    resultWithPyrotechnicsBYN,
     inscription // letters, hearts and units for the price breakdown, the Telegram text and the result
   );
 }
