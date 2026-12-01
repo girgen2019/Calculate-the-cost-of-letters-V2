@@ -753,8 +753,6 @@ function openSendDialog() {
     drop.classList.remove('is-over');
     setAttachment(e.dataTransfer.files[0] || null);
   });
-  // Typing: digits only, dots are added automatically (05112026 -> 05.11.2026).
-  // A short year works too: 30.11.26 = 30.11.2026 (on leaving the field it is written in full).
   const realDate = (iso) => {
     const check = new Date(iso + 'T00:00');
     return !isNaN(check) && isoDate(check) === iso;
@@ -771,7 +769,6 @@ function openSendDialog() {
       if (realDate(iso)) dateInput.value = iso;
       else dateError = 'There is no such date';
     } else if (digits.length === 6) {
-      // "30.11.20" can also be the start of 2026, so a past short year is treated as "still typing"
       const iso = `20${digits.slice(4)}-${month}-${day}`;
       if (realDate(iso) && iso >= dateInput.min) dateInput.value = iso;
     }
@@ -780,18 +777,15 @@ function openSendDialog() {
   dateText.addEventListener('blur', () => {
     if (dateInput.value) showDateText();
   });
-  // Calendar: a picked date is written into the text field
   dateInput.addEventListener('change', () => {
     dateError = '';
     showDateText();
     refresh();
   });
-  // Desktop Chrome opens the calendar only from its own icon; showPicker() opens it on any click
   dateInput.addEventListener('click', () => {
     try {
       dateInput.showPicker();
     } catch (e) {
-      // not supported or already open
     }
   });
   overlay.addEventListener('click', (e) => e.target === overlay && close());
@@ -806,7 +800,6 @@ function openSendDialog() {
 
 document.getElementById('inputSend').addEventListener('click', openSendDialog);
 
-// ✕ in the input: removes the whole inscription and resets the result
 document.getElementById('inputClear').addEventListener('click', () => {
   const field = document.getElementById('input');
   field.value = '';
@@ -831,8 +824,6 @@ fetch(NBRB_USD_RATE_URL)
   .then((rates) => getAPI(rates))
   .catch(() => showRate([chipPart('span', 'chip__muted', 'USD rate unavailable')]));
 
-// Read the fields by name: the NBRB response gained "Cur_Code": "840" before "Date",
-// so "the first text field" was no longer the date.
 function getAPI(response) {
   const rate = response.Cur_OfficialRate;
   if (typeof rate !== 'number' || typeof response.Date !== 'string') {
@@ -842,7 +833,6 @@ function getAPI(response) {
   USD_RATES = rate;
   const dateRateResult = response.Date.slice(0, 10).split('-').reverse().join('.');
   rateDate = dateRateResult;
-  // Same pattern as the weather chip: label · value in bold · secondary text
   showRate([
     chipPart('span', 'chip__label', 'USD'),
     chipPart('b', 'chip__value', USD_RATES.toFixed(4)),
@@ -864,7 +854,6 @@ function chipPart(tag, className, text) {
   return el;
 }
 
-// The header height changes with the screen width and its content, so keep the form right under it
 function fitUnderHeader() {
   const header = document.querySelector('.topbar');
   document.querySelector('.main').style.paddingTop = header.offsetHeight + LAYOUT.HEADER_GAP + 'px';
@@ -891,7 +880,6 @@ fetch(
   })
   .then((data) => {
     forecast = data.daily;
-    // The API gives today + 15 days; the date picker allows only that range
     weatherDate.min = forecast.time[0];
     weatherDate.max = forecast.time[forecast.time.length - 1];
     weatherDate.value = forecast.time[0];
@@ -905,16 +893,13 @@ fetch(
   });
 
 weatherDate.addEventListener('change', () => showWeather(weatherDate.value));
-// Phones open the picker on tap; desktop Chrome needs showPicker() when the text part is clicked
 weatherDate.addEventListener('click', () => {
   try {
     weatherDate.showPicker();
   } catch (e) {
-    // not supported or already open — the native behaviour is enough
   }
 });
 
-// Icon · temperature in bold · wind — the condition name is a tooltip on the icon
 function showWeather(date) {
   const [y, m, d] = date.split('-');
   document.getElementById('weatherDateFull').textContent = `${d}.${m}.${y}`;
