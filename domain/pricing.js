@@ -14,6 +14,13 @@ export function discountedSum(letters, hearts) {
 export const fountainsPrice = (on) => (on ? PRICE.DOUBLE_FOUNTAINS : 0);
 export const robinsonPrice = (on) => (on ? PRICE.ROBINSON_CLUB : 0);
 
+// Price in BYN with the calculator's rounding: the base (letters + fountains) rounded up,
+// the Robinson club surcharge rounded to the nearest. Unknown rate -> null ("BYN n/a")
+export function toByn(baseUsd, robinsonUsd, rate) {
+  if (!rate) return null;
+  return Math.ceil(baseUsd * rate) + Math.round(robinsonUsd * rate);
+}
+
 // Both prices in USD, rounded up; the Robinson club surcharge is added later, on top.
 // fountains — is "Double fountains" ticked
 export function basePrices(letters, hearts, fountains) {
