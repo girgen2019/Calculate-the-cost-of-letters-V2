@@ -392,7 +392,6 @@ async function postToRelay(body) {
   return res.json();
 }
 
-// Some phones give a file without a type (file.type === ''): take it from the extension
 function fileType(file) {
   if (file.type) return file.type;
   return AUDIO_TYPES[(file.name.split('.').pop() || '').toLowerCase()] || '';
@@ -406,7 +405,6 @@ const readAsBase64 = (file) =>
     reader.readAsDataURL(file);
   });
 
-// Small pill at the bottom of the page: "🎵 Uploading track…" -> "✅ Track sent" / "❌ …"
 function showUploadToast(text, state) {
   let toast = document.querySelector('.send-toast');
   if (!toast) {
@@ -420,10 +418,6 @@ function showUploadToast(text, state) {
   if (state) toast.hideTimer = setTimeout(() => toast.remove(), state === 'ok' ? TIMING.TOAST_OK_MS : TIMING.TOAST_ERROR_MS);
 }
 
-// Uploads the attached file after the request; the page warns before closing while it is in progress
-// Uploads the attached file after the request. On phones the browser pauses a page that goes to the
-// background (e.g. you switch to Telegram to look), and the upload breaks; it is retried automatically
-// when the page is back. The relay ignores a repeat of an already delivered file (same replaceToken).
 async function uploadInBackground(request, file) {
   const what = file.type.startsWith('image/') ? 'Picture' : 'Track';
   const warn = (e) => {
@@ -455,7 +449,6 @@ async function uploadInBackground(request, file) {
       showUploadToast(`✅ ${what} added to the request in Telegram`, 'ok');
       return;
     } catch (err) {
-      // Network broke: if the page was in the background, wait until it is visible again and retry
       if (attempt < UPLOAD_ATTEMPTS && (wentHidden || document.hidden)) {
         showUploadToast(`⏸ ${what} upload paused — it continues when this page is open`);
         if (document.hidden) {
@@ -478,7 +471,6 @@ async function uploadInBackground(request, file) {
   }
 }
 
-// File name -> track name: no extension, no download ids / hashes, no underscores
 function trackName(fileName) {
   return fileName
     .replace(/\.[a-z0-9]{2,4}$/i, '')
@@ -508,11 +500,8 @@ function openSendDialog() {
   closeBtn.setAttribute('aria-label', 'Close');
   header.append(title, closeBtn);
 
-  // Options chosen in the calculator, then ONE total: with or without pyrotechnics, as the switch says.
-  // Telegram gets the same: "Пиротехника: да/нет" and that total only.
   const summary = lettersEl('div', 'send-summary');
   const options = lettersEl('div', 'send-prices', `Robinson club: ${defaultPlace.checked ? 'yes' : 'no'}`);
-  // A toggle in the calculator style: <label> with a hidden checkbox, the pill track and the text
   function toggle(text, checked) {
     const label = lettersEl('label', 'toggle');
     const box = lettersEl('input', 'toggle__input');
@@ -522,8 +511,6 @@ function openSendDialog() {
     label.append(box, lettersEl('span', 'toggle__track'), lettersEl('span', 'toggle__text', text));
     return { label, box };
   }
-  // Double fountains starts as in the calculator; switching it here switches it there too,
-  // so the calculator recounts the prices and the total below stays exact
   const fountains = toggle('Double fountains', doublePyro.checked);
   fountains.box.addEventListener('change', () => {
     if (doublePyro.checked !== fountains.box.checked) doublePyro.click();
@@ -551,8 +538,6 @@ function openSendDialog() {
   showTotal();
   summary.append(lettersEl('div', 'result__word', inscription), options, toggles, total);
 
-  // Date: typed by hand as DD.MM.YYYY (the native field follows the browser locale, e.g. mm/dd/yyyy);
-  // the real date input lies invisibly over the calendar icon and opens the picker
   const dateLabel = lettersEl('label', 'send-label', 'Event date');
   const dateField = lettersEl('span', 'letters-input send-field');
   const dateText = lettersEl('input', 'send-date-text');
@@ -589,8 +574,6 @@ function openSendDialog() {
   musicInput.placeholder = 'Track name or link (optional)';
   musicLabel.appendChild(musicInput);
 
-  // Attachment: an MP3 (or other audio) or a picture, dropped here or chosen from the device.
-  // It is previewed (audio can be played) and sent to Telegram as a playable track / photo.
   let attachment = null;
   let attachmentUrl = '';
   const drop = lettersEl('div', 'send-drop');
@@ -643,7 +626,6 @@ function openSendDialog() {
   }
 
   const weatherLine = lettersEl('p', 'letters-summary send-weather');
-  // Invisible to people; simple bots fill every field, the relay ignores such requests
   const honeypot = lettersEl('input', 'send-honeypot');
   honeypot.tabIndex = -1;
   honeypot.autocomplete = 'off';
@@ -658,7 +640,6 @@ function openSendDialog() {
   sendBtn.type = 'button';
   actions.append(cancelBtn, sendBtn);
 
-  // Send stays clickable: pressing it without a valid date shows the reason in red under the field
   let triedToSend = false;
   function dateProblem() {
     if (dateError) return dateError;
@@ -733,7 +714,6 @@ function openSendDialog() {
       website: honeypot.value,
     };
     try {
-      // The request goes alone and fast; a track or picture is uploaded afterwards in the background
       const file = attachment
         ? { name: attachment.name, type: fileType(attachment), data: await readAsBase64(attachment) }
         : null;
