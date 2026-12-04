@@ -19,6 +19,7 @@ import {
 import { basePrices, fountainsPrice, robinsonPrice, toByn } from './domain/pricing.js?v=20261201a';
 import { HEART, isHeart, parseInscription } from './domain/inscription.js?v=20261120c';
 import { el } from './lib/dom.js?v=20261204d';
+import { ruPlural, isoDate, trackName } from './lib/text.js?v=20261204g';
 import { initModeSwitch } from './ui/mode-switch.js?v=20261204f';
 import {
   input,
@@ -231,17 +232,6 @@ function onInput() {
 }
 
 // ================ SEND TO TELEGRAM (settings are at the top of the file)
-// "1 буква", "3 буквы", "12 букв" — Russian plural forms for the Telegram message
-function ruPlural(n, one, few, many) {
-  const tens = n % 100;
-  const units = n % 10;
-  const word = tens >= 11 && tens <= 14 ? many : units === 1 ? one : units >= 2 && units <= 4 ? few : many;
-  return n + ' ' + word;
-}
-
-const isoDate = (d) =>
-  `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-
 function weatherFor(date) {
   const i = state.forecast ? state.forecast.time.indexOf(date) : -1;
   if (i < 0) return '';
@@ -338,16 +328,6 @@ async function uploadInBackground(request, file) {
       return;
     }
   }
-}
-
-function trackName(fileName) {
-  return fileName
-    .replace(/\.[a-z0-9]{2,4}$/i, '')
-    .replace(/[_\s-]*[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i, '')
-    .replace(/[_\s-]*[0-9a-f]{16,}$/i, '')
-    .replace(/_/g, ' ')
-    .replace(/\s+/g, ' ')
-    .trim();
 }
 
 function openSendDialog() {

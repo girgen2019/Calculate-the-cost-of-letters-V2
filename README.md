@@ -81,7 +81,7 @@ npm test
 
 Node's built-in test runner, no dependencies and no browser: the tests import the pure logic from `domain/`.
 Now covered: `domain/inscription.js` (letters, hearts, spaces, upper case) and `domain/letters-stock.js`
-(letters in stock / missing, extra copies of a letter).
+(letters in stock / missing, extra copies of a letter), `lib/text.js` (plural forms, dates, track names).
 
 ## Project structure
 
@@ -93,6 +93,7 @@ domain/pricing.js     the price formula (pure, no page code)
 domain/inscription.js text -> characters, letters, hearts (pure, no page code)
 domain/letters-stock.js which letters of a word are in stock and which are missing (pure)
 lib/dom.js            el(): creates a page element with a class and text
+lib/text.js           ruPlural, isoDate, trackName: small text helpers (pure)
 ui/letters-dialog.js  the "Letters" dialog: which letters of a word are in stock
 ui/mode-switch.js     the Price | Letters switch
 tests/                npm test
