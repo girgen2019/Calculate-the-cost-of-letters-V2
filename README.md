@@ -80,7 +80,8 @@ npm test
 ```
 
 Node's built-in test runner, no dependencies and no browser: the tests import the pure logic from `domain/`.
-Now covered: `domain/inscription.js` (letters, hearts, spaces, upper case).
+Now covered: `domain/inscription.js` (letters, hearts, spaces, upper case) and `domain/letters-stock.js`
+(letters in stock / missing, extra copies of a letter).
 
 ## Project structure
 
@@ -90,6 +91,7 @@ js_App-calc.js        page logic: result, letters check, send dialog, NBRB rate 
 config.js             prices, limits, addresses, layout sizes and timings in one place
 domain/pricing.js     the price formula (pure, no page code)
 domain/inscription.js text -> characters, letters, hearts (pure, no page code)
+domain/letters-stock.js which letters of a word are in stock and which are missing (pure)
 tests/                npm test
 style-calc.css        styles and responsive breakpoints
 telegram-relay/       Google Apps Script that sends requests to Telegram
