@@ -5,7 +5,6 @@ import {
   MAX_AUDIO_MB,
   MAX_IMAGE_MB,
   ATTACH_ACCEPT,
-  AUDIO_TYPES,
   ROBINSON_CLUB,
   WEATHER_CODES,
   FORECAST_DAYS,
@@ -20,6 +19,7 @@ import { basePrices, fountainsPrice, robinsonPrice, toByn } from './domain/prici
 import { HEART, isHeart, parseInscription } from './domain/inscription.js?v=20261120c';
 import { el } from './lib/dom.js?v=20261204d';
 import { ruPlural, isoDate, trackName } from './lib/text.js?v=20261204g';
+import { postToRelay, fileType, readAsBase64 } from './api/relay.js?v=20261204h';
 import { initModeSwitch } from './ui/mode-switch.js?v=20261204f';
 import {
   input,
@@ -240,29 +240,6 @@ function weatherFor(date) {
     state.forecast.temperature_2m_max[i]
   )}°C, wind ${Math.round(state.forecast.wind_speed_10m_max[i])} km/h`;
 }
-
-// text/plain: a "simple" request, so the browser sends no CORS preflight that Apps Script can't answer
-async function postToRelay(body) {
-  const res = await fetch(TELEGRAM_RELAY_URL, {
-    method: 'POST',
-    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-    body: JSON.stringify(body),
-  });
-  return res.json();
-}
-
-function fileType(file) {
-  if (file.type) return file.type;
-  return AUDIO_TYPES[(file.name.split('.').pop() || '').toLowerCase()] || '';
-}
-
-const readAsBase64 = (file) =>
-  new Promise((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onload = () => resolve(String(reader.result).split(',')[1]);
-    reader.onerror = () => reject(new Error('could not read the file'));
-    reader.readAsDataURL(file);
-  });
 
 function showUploadToast(text, state) {
   let toast = document.querySelector('.send-toast');

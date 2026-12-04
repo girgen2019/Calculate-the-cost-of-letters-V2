@@ -94,6 +94,7 @@ domain/inscription.js text -> characters, letters, hearts (pure, no page code)
 domain/letters-stock.js which letters of a word are in stock and which are missing (pure)
 lib/dom.js            el(): creates a page element with a class and text
 lib/text.js           ruPlural, isoDate, trackName: small text helpers (pure)
+api/relay.js          requests to the Telegram relay (Google Apps Script), file type and base64
 ui/letters-dialog.js  the "Letters" dialog: which letters of a word are in stock
 ui/mode-switch.js     the Price | Letters switch
 tests/                npm test
