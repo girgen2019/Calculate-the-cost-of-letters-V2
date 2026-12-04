@@ -87,7 +87,7 @@ Now covered: `domain/inscription.js` (letters, hearts, spaces, upper case) and `
 
 ```
 index.html            page layout: input, options, result block, video background
-js_App-calc.js        page logic: result, letters check, send dialog, NBRB rate and Open-Meteo weather
+js_App-calc.js        page logic: result, options, NBRB rate and Open-Meteo weather; imports the modules below
 config.js             prices, limits, addresses, layout sizes and timings in one place
 domain/pricing.js     the price formula (pure, no page code)
 domain/inscription.js text -> characters, letters, hearts (pure, no page code)
@@ -98,6 +98,7 @@ lib/text.js           ruPlural, isoDate, trackName: small text helpers (pure)
 api/relay.js          requests to the Telegram relay (Google Apps Script), file type and base64
 ui/letters-dialog.js  the "Letters" dialog: which letters of a word are in stock
 ui/mode-switch.js     the Price | Letters switch
+ui/send-dialog.js     the "Send to Telegram" dialog: options, date, music, file, sending
 ui/upload-toast.js    background upload of a track or picture with a status toast
 tests/                npm test
 style-calc.css        styles and responsive breakpoints
