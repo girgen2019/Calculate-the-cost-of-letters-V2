@@ -1,5 +1,5 @@
 /** @format */
-import { TIMING } from '../config.js?v=20261119b';
+import { TIMING } from '../config.js?v=20261204j';
 import { findLetters } from '../domain/letters-stock.js?v=20261204c';
 import { el } from '../lib/dom.js?v=20261204d';
 

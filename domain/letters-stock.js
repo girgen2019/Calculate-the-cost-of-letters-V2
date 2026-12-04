@@ -1,5 +1,5 @@
 /** @format */
-import { STOCK_LETTERS } from '../config.js?v=20261119b';
+import { STOCK_LETTERS } from '../config.js?v=20261204j';
 import { parseInscription } from './inscription.js?v=20261120c';
 
 export function findLetters(word, stock = STOCK_LETTERS) {

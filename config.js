@@ -22,7 +22,8 @@ export const MAX_AUDIO_MB = 20;
 export const MAX_IMAGE_MB = 10; 
 export const ATTACH_ACCEPT = '.mp3,.m4a,.aac,.wav,.ogg,.flac,audio/mpeg,audio/mp4,audio/*,image/*';
 export const MAX_MUSIC_LENGTH = 200; 
-export const UPLOAD_ATTEMPTS = 3; 
+export const UPLOAD_ATTEMPTS = 4; 
+export const UPLOAD_RETRY_DELAYS_MS = [2000, 5000, 10000];
 export const AUDIO_TYPES = { mp3: 'audio/mpeg', m4a: 'audio/mp4', aac: 'audio/aac', wav: 'audio/wav', ogg: 'audio/ogg', flac: 'audio/flac' };
 
 // ================ LETTERS CHECK

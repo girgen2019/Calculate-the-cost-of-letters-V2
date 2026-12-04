@@ -13,13 +13,13 @@ import {
   LAYOUT,
   TIMING,
   MAX_MUSIC_LENGTH,
-} from './config.js?v=20261119b';
+} from './config.js?v=20261204j';
 import { basePrices, fountainsPrice, robinsonPrice, toByn } from './domain/pricing.js?v=20261201a';
 import { HEART, isHeart, parseInscription } from './domain/inscription.js?v=20261120c';
 import { el } from './lib/dom.js?v=20261204d';
 import { ruPlural, isoDate, trackName } from './lib/text.js?v=20261204g';
 import { postToRelay, fileType, readAsBase64 } from './api/relay.js?v=20261204h';
-import { uploadInBackground } from './ui/upload-toast.js?v=20261204i';
+import { uploadInBackground } from './ui/upload-toast.js?v=20261204j';
 import { initModeSwitch } from './ui/mode-switch.js?v=20261204f';
 import {
   input,
