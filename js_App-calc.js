@@ -29,11 +29,8 @@ import {
   modeButtons,
   weatherDate,
   weatherInfo,
-} from './state.js?v=20261204a';
-
-let USD_RATES;
-let lastQuote = null; // what the price cards show now, for the "Send" dialog
-let rateDate = ''; // date of the NBRB rate, e.g. "30.10.2026"
+  state,
+} from './state.js?v=20261204b';
 
 // ================ MODE SWITCH: Price | Letters
 
@@ -191,10 +188,10 @@ defaultPlace.addEventListener('click', () => {
 function getResult(chars, usdNo, usdYes, counts) {
   const venue = addFiveBaks();
   // BYN in one place, domain/pricing.js; null without a rate ("BYN n/a")
-  const bynNo = toByn(usdNo, venue, USD_RATES);
-  const bynYes = toByn(usdYes, venue, USD_RATES);
+  const bynNo = toByn(usdNo, venue, state.rate);
+  const bynYes = toByn(usdYes, venue, state.rate);
   // Snapshot for the "Send" dialog: exactly what the cards show
-  lastQuote = chars.length
+  state.quote = chars.length
     ? {
         usdNo: usdNo + venue,
         usdYes: usdYes + venue,
@@ -239,8 +236,6 @@ function breakdownRows({ letters, hearts }, venue, totalNo, totalYes) {
 }
 
 const formatUsd = (n) => (Number.isInteger(n) ? String(n) : n.toFixed(1));
-// Breakdown open/closed: open on tall screens by default, then the viewer's choice is kept
-let breakdownOpen = null;
 
 // counts: { letters, hearts, units } from parseInscription — not counted again here
 function renderResult(chars, prices, rows, { letters, hearts, units }) {
@@ -265,10 +260,10 @@ function renderResult(chars, prices, rows, { letters, hearts, units }) {
   });
 
   const details = lettersEl('details', 'breakdown');
-  if (breakdownOpen === null) breakdownOpen = window.innerHeight >= LAYOUT.BREAKDOWN_OPEN_MIN_HEIGHT;
-  details.open = breakdownOpen;
+  if (state.breakdownOpen === null) state.breakdownOpen = window.innerHeight >= LAYOUT.BREAKDOWN_OPEN_MIN_HEIGHT;
+  details.open = state.breakdownOpen;
   details.addEventListener('toggle', () => {
-    breakdownOpen = details.open;
+    state.breakdownOpen = details.open;
     fitResult();
   });
   details.appendChild(lettersEl('summary', 'breakdown__summary', 'Price breakdown'));
@@ -375,12 +370,12 @@ const isoDate = (d) =>
   `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 
 function weatherFor(date) {
-  const i = forecast ? forecast.time.indexOf(date) : -1;
+  const i = state.forecast ? state.forecast.time.indexOf(date) : -1;
   if (i < 0) return '';
-  const [icon, text] = WEATHER_CODES[forecast.weather_code[i]] || ['🌡️', ''];
-  return `${icon} ${text}, ${Math.round(forecast.temperature_2m_min[i])}…${Math.round(
-    forecast.temperature_2m_max[i]
-  )}°C, wind ${Math.round(forecast.wind_speed_10m_max[i])} km/h`;
+  const [icon, text] = WEATHER_CODES[state.forecast.weather_code[i]] || ['🌡️', ''];
+  return `${icon} ${text}, ${Math.round(state.forecast.temperature_2m_min[i])}…${Math.round(
+    state.forecast.temperature_2m_max[i]
+  )}°C, wind ${Math.round(state.forecast.wind_speed_10m_max[i])} km/h`;
 }
 
 // text/plain: a "simple" request, so the browser sends no CORS preflight that Apps Script can't answer
@@ -484,8 +479,8 @@ function trackName(fileName) {
 
 function openSendDialog() {
   const inscription = document.getElementById('input').value.trim();
-  if (!inscription || !lastQuote || document.querySelector('.letters-overlay')) return;
-  let quote = { ...lastQuote };
+  if (!inscription || !state.quote || document.querySelector('.letters-overlay')) return;
+  let quote = { ...state.quote };
 
   const overlay = lettersEl('div', 'letters-overlay');
   const modal = lettersEl('div', 'letters-modal send-modal');
@@ -515,7 +510,7 @@ function openSendDialog() {
   const fountains = toggle('Double fountains', doublePyro.checked);
   fountains.box.addEventListener('change', () => {
     if (doublePyro.checked !== fountains.box.checked) doublePyro.click();
-    quote = { ...lastQuote };
+    quote = { ...state.quote };
     showTotal();
     fountains.box.focus(); // the calculator moves the focus to its input; keep it in the dialog
   });
@@ -708,8 +703,8 @@ function openSendDialog() {
       pyro: pyroInput.checked, // Telegram shows only the total that matches it
       robinson: defaultPlace.checked,
       fountains: doublePyro.checked,
-      rate: USD_RATES || null,
-      rateDate,
+      rate: state.rate || null,
+      rateDate: state.rateDate,
       weather: weatherFor(dateInput.value),
       music: musicInput.value.trim(),
       website: honeypot.value,
@@ -833,12 +828,12 @@ function getAPI(response) {
     showRate([chipPart('span', 'chip__muted', 'USD rate unavailable')]);
     return;
   }
-  USD_RATES = rate;
+  state.rate = rate;
   const dateRateResult = response.Date.slice(0, 10).split('-').reverse().join('.');
-  rateDate = dateRateResult;
+  state.rateDate = dateRateResult;
   showRate([
     chipPart('span', 'chip__label', 'USD'),
-    chipPart('b', 'chip__value', USD_RATES.toFixed(4)),
+    chipPart('b', 'chip__value', state.rate.toFixed(4)),
     chipPart('span', 'chip__unit', 'BYN'),
     chipPart('span', 'chip__muted rate__date', dateRateResult),
   ]);
@@ -867,7 +862,6 @@ fitUnderHeader();
 
 // =====WEATHER (location and codes are in config.js)
 
-let forecast = null;
 
 fetch(
   'https://api.open-meteo.com/v1/forecast' +
@@ -880,10 +874,10 @@ fetch(
     return res.json();
   })
   .then((data) => {
-    forecast = data.daily;
-    weatherDate.min = forecast.time[0];
-    weatherDate.max = forecast.time[forecast.time.length - 1];
-    weatherDate.value = forecast.time[0];
+    state.forecast = data.daily;
+    weatherDate.min = state.forecast.time[0];
+    weatherDate.max = state.forecast.time[state.forecast.time.length - 1];
+    weatherDate.value = state.forecast.time[0];
     showWeather(weatherDate.value);
   })
   .catch(() => {
@@ -906,12 +900,12 @@ function showWeather(date) {
   document.getElementById('weatherDateFull').textContent = `${d}.${m}.${y}`;
   document.getElementById('weatherDateShort').textContent = `${d}.${m}`;
 
-  const i = forecast ? forecast.time.indexOf(date) : -1;
+  const i = state.forecast ? state.forecast.time.indexOf(date) : -1;
   if (i < 0) {
     weatherInfo.replaceChildren(chipPart('span', 'chip__muted', 'No forecast'));
     return;
   }
-  const [icon, text] = WEATHER_CODES[forecast.weather_code[i]] || ['🌡️', 'Unknown'];
+  const [icon, text] = WEATHER_CODES[state.forecast.weather_code[i]] || ['🌡️', 'Unknown'];
   const iconEl = chipPart('span', 'weather__icon', icon);
   iconEl.title = text;
   weatherInfo.replaceChildren(
@@ -919,9 +913,9 @@ function showWeather(date) {
     chipPart(
       'b',
       'chip__value',
-      `${Math.round(forecast.temperature_2m_min[i])}…${Math.round(forecast.temperature_2m_max[i])}°C`
+      `${Math.round(state.forecast.temperature_2m_min[i])}…${Math.round(state.forecast.temperature_2m_max[i])}°C`
     ),
-    windPart(Math.round(forecast.wind_speed_10m_max[i]))
+    windPart(Math.round(state.forecast.wind_speed_10m_max[i]))
   );
   fitUnderHeader();
 }
