@@ -6,7 +6,6 @@ import {
   MAX_IMAGE_MB,
   ATTACH_ACCEPT,
   AUDIO_TYPES,
-  STOCK_LETTERS,
   ROBINSON_CLUB,
   WEATHER_CODES,
   FORECAST_DAYS,
@@ -19,6 +18,7 @@ import {
 } from './config.js?v=20261119b';
 import { basePrices, fountainsPrice, robinsonPrice, toByn } from './domain/pricing.js?v=20261201a';
 import { HEART, isHeart, parseInscription } from './domain/inscription.js?v=20261120c';
+import { findLetters } from './domain/letters-stock.js?v=20261204c';
 import {
   input,
   defaultPlace,
@@ -47,27 +47,6 @@ modeButtons.forEach((btn) =>
 );
 
 // ================ CHECKING LETTERS
-
-// Takes letters from the stock one by one; extra copies of a letter end up in "missing"
-function findLetters(word) {
-  const left = [...STOCK_LETTERS];
-  const found = [];
-  const missing = [];
-  word
-    .toLowerCase()
-    .split('')
-    .filter((ch) => ch.trim())
-    .forEach((ch) => {
-      const i = left.indexOf(ch);
-      if (i >= 0) {
-        found.push(ch);
-        left.splice(i, 1);
-      } else {
-        missing.push(ch);
-      }
-    });
-  return { found, missing };
-}
 
 function lettersEl(tag, className, text) {
   const el = document.createElement(tag);
