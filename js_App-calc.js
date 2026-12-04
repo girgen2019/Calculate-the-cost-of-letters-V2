@@ -19,6 +19,7 @@ import { HEART, isHeart, parseInscription } from './domain/inscription.js?v=2026
 import { el } from './lib/dom.js?v=20261204d';
 import { ruPlural, isoDate, trackName } from './lib/text.js?v=20261204g';
 import { postToRelay, fileType, readAsBase64 } from './api/relay.js?v=20261204h';
+import { weatherFor } from './domain/weather.js?v=20261204l';
 import { uploadInBackground } from './ui/upload-toast.js?v=20261204k';
 import { initModeSwitch } from './ui/mode-switch.js?v=20261204f';
 import {
@@ -232,15 +233,6 @@ function onInput() {
 }
 
 // ================ SEND TO TELEGRAM (settings are at the top of the file)
-function weatherFor(date) {
-  const i = state.forecast ? state.forecast.time.indexOf(date) : -1;
-  if (i < 0) return '';
-  const [icon, text] = WEATHER_CODES[state.forecast.weather_code[i]] || ['🌡️', ''];
-  return `${icon} ${text}, ${Math.round(state.forecast.temperature_2m_min[i])}…${Math.round(
-    state.forecast.temperature_2m_max[i]
-  )}°C, wind ${Math.round(state.forecast.wind_speed_10m_max[i])} km/h`;
-}
-
 function openSendDialog() {
   const inscription = document.getElementById('input').value.trim();
   if (!inscription || !state.quote || document.querySelector('.letters-overlay')) return;
@@ -409,7 +401,7 @@ function openSendDialog() {
   }
   function refresh() {
     const problem = dateProblem();
-    const weather = dateInput.value && !problem ? weatherFor(dateInput.value) : '';
+    const weather = dateInput.value && !problem ? weatherFor(state.forecast, dateInput.value) : '';
     weatherLine.textContent =
       problem || weather || (dateInput.value ? 'No forecast for this date yet' : 'Pick the event date');
     weatherLine.classList.toggle('is-error', Boolean(problem));
@@ -469,7 +461,7 @@ function openSendDialog() {
       fountains: doublePyro.checked,
       rate: state.rate || null,
       rateDate: state.rateDate,
-      weather: weatherFor(dateInput.value),
+      weather: weatherFor(state.forecast, dateInput.value),
       music: musicInput.value.trim(),
       website: honeypot.value,
     };

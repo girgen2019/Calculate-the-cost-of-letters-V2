@@ -81,7 +81,7 @@ npm test
 
 Node's built-in test runner, no dependencies and no browser: the tests import the pure logic from `domain/`.
 Now covered: `domain/inscription.js` (letters, hearts, spaces, upper case) and `domain/letters-stock.js`
-(letters in stock / missing, extra copies of a letter), `lib/text.js` (plural forms, dates, track names).
+(letters in stock / missing, extra copies of a letter), `lib/text.js` (plural forms, dates, track names), `domain/weather.js` (weather line for a date).
 
 ## Project structure
 
@@ -92,6 +92,7 @@ config.js             prices, limits, addresses, layout sizes and timings in one
 domain/pricing.js     the price formula (pure, no page code)
 domain/inscription.js text -> characters, letters, hearts (pure, no page code)
 domain/letters-stock.js which letters of a word are in stock and which are missing (pure)
+domain/weather.js     weather line for a date from the Open-Meteo forecast (pure)
 lib/dom.js            el(): creates a page element with a class and text
 lib/text.js           ruPlural, isoDate, trackName: small text helpers (pure)
 api/relay.js          requests to the Telegram relay (Google Apps Script), file type and base64
