@@ -12,7 +12,7 @@
  * Setup steps are in telegram-relay/README.md.
  */
 
-var RELAY_VERSION = 9;     // shown when the web app URL is opened: tells which code is deployed
+var RELAY_VERSION = 10;    // shown when the web app URL is opened: tells which code is deployed
 var MAX_PER_HOUR = 40;      // all requests together (a send with a track = 2 requests): protects your Telegram from spam
 var MAX_TEXT_LENGTH = 120;  // inscription length limit
 var MAX_MUSIC_LENGTH = 200; // music: track name or link
@@ -37,20 +37,15 @@ function doPost(e) {
     // so the chat ends up with ONE message: the track + the request. If the file fails, the text stays.
     if (data.kind === 'file') {
       if (!data.file) return reply({ ok: false, error: 'No file' });
-      var cache = CacheService.getScriptCache();
-      var key = 'msg-' + String(data.replaceToken || '');
-      // A phone may resend the file after its connection broke: deliver it only once per request
-      if (data.replaceToken && cache.get('done-' + data.replaceToken)) return reply({ ok: true, repeated: true });
-      var textMessages = JSON.parse(cache.get(key) || '{}');
-      var caption = formatMessage(data);
-      // Telegram allows 1024 characters in a caption; a very long request keeps a short caption
-      if (caption.length > 1000) caption = '🔥 <b>' + esc(data.inscription) + '</b> · ' + formatDate(data.eventDate);
-      var fileError = sendFileToAll(data.file, caption, data.music, textMessages);
-      if (!fileError) {
-        cache.remove(key);
-        if (data.replaceToken) cache.put('done-' + data.replaceToken, '1', 3600);
+      // One upload at a time: a retry that comes while the first try is still running waits for it,
+      // then sees which chats already got the file
+      var lock = LockService.getScriptLock();
+      if (!lock.tryLock(25000)) return reply({ ok: false, error: 'Relay is busy, try again' });
+      try {
+        return reply(deliverFileOnce(data));
+      } finally {
+        lock.releaseLock();
       }
-      return reply({ ok: !fileError, error: fileError || undefined });
     }
 
     var result = sendToAll(formatMessage(data));
@@ -62,6 +57,28 @@ function doPost(e) {
   } catch (err) {
     return reply({ ok: false, error: 'Bad request' });
   }
+}
+
+/**
+ * Sends the attached file of one request. A retry from the page (same replaceToken) goes only to the
+ * chats that did not get the file yet, so nobody gets it twice. When every chat has it, the request is done.
+ */
+function deliverFileOnce(data) {
+  var cache = CacheService.getScriptCache();
+  var token = String(data.replaceToken || '');
+  if (token && cache.get('done-' + token)) return { ok: true, repeated: true };
+  var textMessages = JSON.parse((token && cache.get('msg-' + token)) || '{}');
+  var delivered = JSON.parse((token && cache.get('got-' + token)) || '{}');
+  var caption = formatMessage(data);
+  // Telegram allows 1024 characters in a caption; a very long request keeps a short caption
+  if (caption.length > 1000) caption = '🔥 <b>' + esc(data.inscription) + '</b> · ' + formatDate(data.eventDate);
+  var error = sendFileToAll(data.file, caption, data.music, textMessages, delivered);
+  if (token && error) cache.put('got-' + token, JSON.stringify(delivered), 3600);
+  if (token && !error) {
+    cache.removeAll(['msg-' + token, 'got-' + token]);
+    cache.put('done-' + token, '1', 3600);
+  }
+  return { ok: !error, error: error || undefined };
 }
 
 /** Opening the web app URL in a browser just says it works (no secrets are shown). */
@@ -173,10 +190,12 @@ function sendToAll(text) {
  * Sends the attached file to every chat: an MP3 as a playable track (sendAudio), a picture as a photo
  * (sendPhoto); if Telegram refuses that format, as a plain file (sendDocument). The file is uploaded once,
  * other chats get it by Telegram's file_id. When it arrives in a chat, the earlier text message of this
- * request (textMessages: chat id -> message id) is deleted. Returns '' or the reason it was not delivered.
+ * request (textMessages: chat id -> message id) is deleted. Chats in delivered (chat id -> true) are skipped;
+ * every chat that gets the file is added there. Returns '' or the reason it was not delivered.
  */
-function sendFileToAll(file, caption, music, textMessages) {
+function sendFileToAll(file, caption, music, textMessages, delivered) {
   textMessages = textMessages || {};
+  delivered = delivered || {};
   // "Shaman - Ты Моя" -> performer "Shaman", title "Ты Моя": Telegram shows them on the track
   var parts = String(music || '').split(/\s+[-–—]\s+/);
   var s = settings();
@@ -188,6 +207,7 @@ function sendFileToAll(file, caption, music, textMessages) {
   var fileId = '';
   var error = '';
   s.ids.forEach(function (id) {
+    if (delivered[id]) return;
     // The text already notified the person, so the replacement comes silently
     var extra = { caption: caption, parse_mode: 'HTML', disable_notification: String(Boolean(textMessages[id])) };
     var payload = Object.assign({ chat_id: id }, extra);
@@ -210,6 +230,7 @@ function sendFileToAll(file, caption, music, textMessages) {
       error = telegramError(res);
       return;
     }
+    delivered[id] = true;
     var msg = JSON.parse(res.getContentText()).result || {};
     var sentFile = msg.audio || msg.document || (msg.photo && msg.photo[msg.photo.length - 1]);
     if (sentFile && !fileId) fileId = sentFile.file_id;
