@@ -97,6 +97,7 @@ lib/text.js           ruPlural, isoDate, trackName: small text helpers (pure)
 api/relay.js          requests to the Telegram relay (Google Apps Script), file type and base64
 ui/letters-dialog.js  the "Letters" dialog: which letters of a word are in stock
 ui/mode-switch.js     the Price | Letters switch
+ui/upload-toast.js    background upload of a track or picture with a status toast
 tests/                npm test
 style-calc.css        styles and responsive breakpoints
 telegram-relay/       Google Apps Script that sends requests to Telegram
