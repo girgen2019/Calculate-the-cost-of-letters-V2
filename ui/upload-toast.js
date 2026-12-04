@@ -3,7 +3,7 @@ import { TIMING, UPLOAD_ATTEMPTS, UPLOAD_RETRY_DELAYS_MS } from '../config.js?v=
 import { el } from '../lib/dom.js?v=20261204d';
 import { postToRelay } from '../api/relay.js?v=20261204h';
 
-function showUploadToast(text, kind) {
+function showUploadToast(text, kind, retry) {
   let toast = document.querySelector('.send-toast');
   if (!toast) {
     toast = el('div', 'send-toast');
@@ -11,8 +11,19 @@ function showUploadToast(text, kind) {
     document.body.appendChild(toast);
   }
   clearTimeout(toast.hideTimer);
-  toast.textContent = text;
-  toast.className = 'send-toast' + (kind ? ' is-' + kind : '');
+  toast.className = 'send-toast' + (kind ? ' is-' + kind : '') + (retry ? ' has-actions' : '');
+  toast.replaceChildren(el('span', 'send-toast__text', text));
+  if (retry) {
+    const retryBtn = el('button', 'send-btn send-toast__retry', 'Retry');
+    retryBtn.type = 'button';
+    retryBtn.addEventListener('click', retry);
+    const closeBtn = el('button', 'send-toast__close', '✕');
+    closeBtn.type = 'button';
+    closeBtn.setAttribute('aria-label', 'Close');
+    closeBtn.addEventListener('click', () => toast.remove());
+    toast.append(retryBtn, closeBtn);
+    return;
+  }
   if (kind) toast.hideTimer = setTimeout(() => toast.remove(), kind === 'ok' ? TIMING.TOAST_OK_MS : TIMING.TOAST_ERROR_MS);
 }
 
@@ -46,6 +57,12 @@ export async function uploadInBackground(request, file) {
   };
   window.addEventListener('beforeunload', warn);
   const stop = () => window.removeEventListener('beforeunload', warn);
+  const failed = (why) =>
+    showUploadToast(
+      `❌ The request is in Telegram, but the ${what.toLowerCase()} did not arrive: ${why}`,
+      'error',
+      () => uploadInBackground(request, file)
+    );
   for (let attempt = 1; attempt <= UPLOAD_ATTEMPTS; attempt++) {
     showUploadToast(
       attempt === 1 ? `🎵 Uploading ${what.toLowerCase()}… keep this page open` : `🎵 Resuming ${what.toLowerCase()} upload…`
@@ -54,7 +71,7 @@ export async function uploadInBackground(request, file) {
       const result = await postToRelay({ ...request, file });
       stop();
       if (!result.ok) {
-        showUploadToast(`❌ ${what} not sent: ` + (result.error || 'not accepted'), 'error');
+        failed(result.error || 'not accepted');
         return;
       }
       showUploadToast(`✅ ${what} added to the request in Telegram`, 'ok');
@@ -62,7 +79,7 @@ export async function uploadInBackground(request, file) {
     } catch (err) {
       if (attempt === UPLOAD_ATTEMPTS) {
         stop();
-        showUploadToast(`❌ ${what} not sent: ` + reason(err), 'error');
+        failed(reason(err));
         return;
       }
       showUploadToast(`⏸ Connection lost — the ${what.toLowerCase()} upload will continue by itself`);

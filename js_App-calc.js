@@ -19,7 +19,7 @@ import { HEART, isHeart, parseInscription } from './domain/inscription.js?v=2026
 import { el } from './lib/dom.js?v=20261204d';
 import { ruPlural, isoDate, trackName } from './lib/text.js?v=20261204g';
 import { postToRelay, fileType, readAsBase64 } from './api/relay.js?v=20261204h';
-import { uploadInBackground } from './ui/upload-toast.js?v=20261204j';
+import { uploadInBackground } from './ui/upload-toast.js?v=20261204k';
 import { initModeSwitch } from './ui/mode-switch.js?v=20261204f';
 import {
   input,
