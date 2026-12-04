@@ -19,38 +19,19 @@ import {
 import { basePrices, fountainsPrice, robinsonPrice, toByn } from './domain/pricing.js?v=20261201a';
 import { HEART, isHeart, parseInscription } from './domain/inscription.js?v=20261120c';
 import { el } from './lib/dom.js?v=20261204d';
-import { openLettersCheck } from './ui/letters-dialog.js?v=20261204e';
+import { initModeSwitch } from './ui/mode-switch.js?v=20261204f';
 import {
   input,
   defaultPlace,
   defaultPlaceFocus,
   doublePyro,
   heartClick,
-  modeSwitch,
-  modeButtons,
   weatherDate,
   weatherInfo,
   state,
 } from './state.js?v=20261204b';
 
-// ================ MODE SWITCH: Price | Letters
-
-function setMode(mode) {
-  modeSwitch.dataset.active = mode; // moves the red thumb (CSS)
-  modeButtons.forEach((btn) => btn.setAttribute('aria-pressed', String(btn.dataset.mode === mode)));
-}
-
-function backToPrice() {
-  setMode('price');
-  input.focus();
-}
-
-modeButtons.forEach((btn) =>
-  btn.addEventListener('click', () => {
-    setMode(btn.dataset.mode);
-    if (btn.dataset.mode === 'letters') openLettersCheck(backToPrice);
-  })
-);
+initModeSwitch();
 
 doublePyro.addEventListener('change', () => {
   if (!doublePyro.hasAttribute('checked')) {
