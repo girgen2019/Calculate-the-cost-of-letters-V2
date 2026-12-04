@@ -19,20 +19,23 @@ import {
 } from './config.js?v=20261119b';
 import { basePrices, fountainsPrice, robinsonPrice, toByn } from './domain/pricing.js?v=20261201a';
 import { HEART, isHeart, parseInscription } from './domain/inscription.js?v=20261120c';
+import {
+  input,
+  defaultPlace,
+  defaultPlaceFocus,
+  doublePyro,
+  heartClick,
+  modeSwitch,
+  modeButtons,
+  weatherDate,
+  weatherInfo,
+} from './state.js?v=20261204a';
 
-// The main input, declared explicitly instead of the browser's automatic global for id="input"
-const input = document.getElementById('input');
 let USD_RATES;
 let lastQuote = null; // what the price cards show now, for the "Send" dialog
 let rateDate = ''; // date of the NBRB rate, e.g. "30.10.2026"
-let defaultPlace = document.getElementById('robinson');
-let defaultPlaceFocus = document.querySelector('.container__controls');
-let doublePyro = document.getElementById('double');
-let heartClick = document.getElementById('heart');
 
 // ================ MODE SWITCH: Price | Letters
-const modeSwitch = document.querySelector('.mode-switch');
-const modeButtons = modeSwitch.querySelectorAll('.mode-switch__btn');
 
 function setMode(mode) {
   modeSwitch.dataset.active = mode; // moves the red thumb (CSS)
@@ -864,8 +867,6 @@ fitUnderHeader();
 
 // =====WEATHER (location and codes are in config.js)
 
-const weatherDate = document.getElementById('weatherDate');
-const weatherInfo = document.getElementById('weatherInfo');
 let forecast = null;
 
 fetch(
