@@ -92,6 +92,7 @@ config.js             prices, limits, addresses, layout sizes and timings in one
 domain/pricing.js     the price formula (pure, no page code)
 domain/inscription.js text -> characters, letters, hearts (pure, no page code)
 domain/letters-stock.js which letters of a word are in stock and which are missing (pure)
+lib/dom.js            el(): creates a page element with a class and text
 tests/                npm test
 style-calc.css        styles and responsive breakpoints
 telegram-relay/       Google Apps Script that sends requests to Telegram

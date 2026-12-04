@@ -19,6 +19,7 @@ import {
 import { basePrices, fountainsPrice, robinsonPrice, toByn } from './domain/pricing.js?v=20261201a';
 import { HEART, isHeart, parseInscription } from './domain/inscription.js?v=20261120c';
 import { findLetters } from './domain/letters-stock.js?v=20261204c';
+import { el } from './lib/dom.js?v=20261204d';
 import {
   input,
   defaultPlace,
@@ -48,45 +49,38 @@ modeButtons.forEach((btn) =>
 
 // ================ CHECKING LETTERS
 
-function lettersEl(tag, className, text) {
-  const el = document.createElement(tag);
-  if (className) el.className = className;
-  if (text !== undefined) el.textContent = text;
-  return el;
-}
-
 function openLettersCheck() {
   if (document.querySelector('.letters-overlay')) return;
 
-  const overlay = lettersEl('div', 'letters-overlay');
-  const modal = lettersEl('div', 'letters-modal');
+  const overlay = el('div', 'letters-overlay');
+  const modal = el('div', 'letters-modal');
   modal.setAttribute('role', 'dialog');
   modal.setAttribute('aria-modal', 'true');
   modal.setAttribute('aria-labelledby', 'lettersTitle');
 
-  const header = lettersEl('div', 'letters-header');
-  const title = lettersEl('h2', 'letters-title', 'Checking letters');
+  const header = el('div', 'letters-header');
+  const title = el('h2', 'letters-title', 'Checking letters');
   title.id = 'lettersTitle';
-  const closeBtn = lettersEl('button', 'letters-close', '✕');
+  const closeBtn = el('button', 'letters-close', '✕');
   closeBtn.type = 'button';
   closeBtn.setAttribute('aria-label', 'Close');
   header.append(title, closeBtn);
 
-  const field = lettersEl('input', 'letters-input');
+  const field = el('input', 'letters-input');
   field.type = 'text';
   field.placeholder = 'Type a word…';
   field.setAttribute('aria-label', 'Word to check');
 
-  const summary = lettersEl('p', 'letters-summary');
-  const foundGroup = lettersEl('div', 'letters-group');
-  const missingGroup = lettersEl('div', 'letters-group letters-group--missing');
+  const summary = el('p', 'letters-summary');
+  const foundGroup = el('div', 'letters-group');
+  const missingGroup = el('div', 'letters-group letters-group--missing');
 
   function renderGroup(group, label, letters, keyClass) {
-    const head = lettersEl('div', 'letters-group__head');
-    head.append(lettersEl('span', 'letters-group__label', label), lettersEl('span', 'letters-badge', String(letters.length)));
-    const list = lettersEl('div', 'letters-list');
-    letters.forEach((ch) => list.appendChild(lettersEl('span', 'letters-key ' + keyClass, ch)));
-    if (!letters.length) list.appendChild(lettersEl('span', 'letters-empty', '—'));
+    const head = el('div', 'letters-group__head');
+    head.append(el('span', 'letters-group__label', label), el('span', 'letters-badge', String(letters.length)));
+    const list = el('div', 'letters-list');
+    letters.forEach((ch) => list.appendChild(el('span', 'letters-key ' + keyClass, ch)));
+    if (!letters.length) list.appendChild(el('span', 'letters-empty', '—'));
     group.replaceChildren(head, list);
   }
 
@@ -220,58 +214,58 @@ const formatUsd = (n) => (Number.isInteger(n) ? String(n) : n.toFixed(1));
 function renderResult(chars, prices, rows, { letters, hearts, units }) {
   const output = document.getElementById('output');
   if (!chars.length) {
-    output.replaceChildren(lettersEl('p', 'result__empty', 'Type an inscription to see the price'));
+    output.replaceChildren(el('p', 'result__empty', 'Type an inscription to see the price'));
     fitResult();
     return;
   }
 
-  const cards = lettersEl('div', 'result__prices');
+  const cards = el('div', 'result__prices');
   prices.forEach((p) => {
-    const card = lettersEl('div', 'price-card' + (p.accent ? ' price-card--accent' : ''));
-    const usd = lettersEl('div', 'price-card__usd');
-    usd.append(lettersEl('b', '', String(p.usd)), lettersEl('span', '', ' USD'));
+    const card = el('div', 'price-card' + (p.accent ? ' price-card--accent' : ''));
+    const usd = el('div', 'price-card__usd');
+    usd.append(el('b', '', String(p.usd)), el('span', '', ' USD'));
     card.append(
-      lettersEl('div', 'price-card__label', p.label),
+      el('div', 'price-card__label', p.label),
       usd,
-      lettersEl('div', 'price-card__byn', p.byn === null ? 'BYN n/a' : p.byn + ' BYN')
+      el('div', 'price-card__byn', p.byn === null ? 'BYN n/a' : p.byn + ' BYN')
     );
     cards.appendChild(card);
   });
 
-  const details = lettersEl('details', 'breakdown');
+  const details = el('details', 'breakdown');
   if (state.breakdownOpen === null) state.breakdownOpen = window.innerHeight >= LAYOUT.BREAKDOWN_OPEN_MIN_HEIGHT;
   details.open = state.breakdownOpen;
   details.addEventListener('toggle', () => {
     state.breakdownOpen = details.open;
     fitResult();
   });
-  details.appendChild(lettersEl('summary', 'breakdown__summary', 'Price breakdown'));
-  const table = lettersEl('div', 'breakdown__rows');
+  details.appendChild(el('summary', 'breakdown__summary', 'Price breakdown'));
+  const table = el('div', 'breakdown__rows');
   rows.forEach(([label, usd, kind]) => {
-    const row = lettersEl('div', 'breakdown__row' + (kind ? ' ' + kind.split(' ').map((k) => 'breakdown__row--' + k).join(' ') : ''));
-    row.append(lettersEl('span', '', label), lettersEl('span', 'breakdown__usd', (kind ? '' : '+ ') + formatUsd(usd) + ' USD'));
+    const row = el('div', 'breakdown__row' + (kind ? ' ' + kind.split(' ').map((k) => 'breakdown__row--' + k).join(' ') : ''));
+    row.append(el('span', '', label), el('span', 'breakdown__usd', (kind ? '' : '+ ') + formatUsd(usd) + ' USD'));
     table.appendChild(row);
   });
   details.appendChild(table);
 
-  const head = lettersEl('div', 'letters-group__head');
+  const head = el('div', 'letters-group__head');
   head.append(
-    lettersEl('span', 'letters-group__label', 'Inscription'),
-    lettersEl('span', 'letters-badge', units + (units > 1 ? ' units' : ' unit')),
-    lettersEl(
+    el('span', 'letters-group__label', 'Inscription'),
+    el('span', 'letters-badge', units + (units > 1 ? ' units' : ' unit')),
+    el(
       'span',
       'result__counts',
       letters + (letters === 1 ? ' letter' : ' letters') + (hearts ? ' + ' + hearts + (hearts === 1 ? ' heart' : ' hearts') : '')
     )
   );
-  const word = lettersEl('div', 'result__word', document.getElementById('input').value.trim());
-  const list = lettersEl('div', 'letters-list result__letters');
+  const word = el('div', 'result__word', document.getElementById('input').value.trim());
+  const list = el('div', 'letters-list result__letters');
   chars.forEach((ch) =>
     list.appendChild(
-      lettersEl('span', 'letters-key ' + (isHeart(ch) ? 'letters-key--heart' : 'letters-key--found'), ch)
+      el('span', 'letters-key ' + (isHeart(ch) ? 'letters-key--heart' : 'letters-key--found'), ch)
     )
   );
-  const inscription = lettersEl('div', 'result__inscription');
+  const inscription = el('div', 'result__inscription');
   inscription.append(head, word, list);
 
   output.replaceChildren(cards, details, inscription);
@@ -383,7 +377,7 @@ const readAsBase64 = (file) =>
 function showUploadToast(text, state) {
   let toast = document.querySelector('.send-toast');
   if (!toast) {
-    toast = lettersEl('div', 'send-toast');
+    toast = el('div', 'send-toast');
     toast.setAttribute('role', 'status');
     document.body.appendChild(toast);
   }
@@ -461,29 +455,29 @@ function openSendDialog() {
   if (!inscription || !state.quote || document.querySelector('.letters-overlay')) return;
   let quote = { ...state.quote };
 
-  const overlay = lettersEl('div', 'letters-overlay');
-  const modal = lettersEl('div', 'letters-modal send-modal');
+  const overlay = el('div', 'letters-overlay');
+  const modal = el('div', 'letters-modal send-modal');
   modal.setAttribute('role', 'dialog');
   modal.setAttribute('aria-modal', 'true');
   modal.setAttribute('aria-labelledby', 'sendTitle');
 
-  const header = lettersEl('div', 'letters-header');
-  const title = lettersEl('h2', 'letters-title', 'Send to Telegram');
+  const header = el('div', 'letters-header');
+  const title = el('h2', 'letters-title', 'Send to Telegram');
   title.id = 'sendTitle';
-  const closeBtn = lettersEl('button', 'letters-close', '✕');
+  const closeBtn = el('button', 'letters-close', '✕');
   closeBtn.type = 'button';
   closeBtn.setAttribute('aria-label', 'Close');
   header.append(title, closeBtn);
 
-  const summary = lettersEl('div', 'send-summary');
-  const options = lettersEl('div', 'send-prices', `Robinson club: ${defaultPlace.checked ? 'yes' : 'no'}`);
+  const summary = el('div', 'send-summary');
+  const options = el('div', 'send-prices', `Robinson club: ${defaultPlace.checked ? 'yes' : 'no'}`);
   function toggle(text, checked) {
-    const label = lettersEl('label', 'toggle');
-    const box = lettersEl('input', 'toggle__input');
+    const label = el('label', 'toggle');
+    const box = el('input', 'toggle__input');
     box.type = 'checkbox';
     box.checked = checked;
     box.setAttribute('role', 'switch');
-    label.append(box, lettersEl('span', 'toggle__track'), lettersEl('span', 'toggle__text', text));
+    label.append(box, el('span', 'toggle__track'), el('span', 'toggle__text', text));
     return { label, box };
   }
   const fountains = toggle('Double fountains', doublePyro.checked);
@@ -495,27 +489,27 @@ function openSendDialog() {
   });
   const pyroToggle = toggle('With pyrotechnics', false);
   const pyroInput = pyroToggle.box;
-  const toggles = lettersEl('div', 'send-toggles');
+  const toggles = el('div', 'send-toggles');
   toggles.append(fountains.label, pyroToggle.label);
-  const total = lettersEl('div', 'send-total');
+  const total = el('div', 'send-total');
   function showTotal() {
     const pyro = pyroInput.checked;
     const usd = pyro ? quote.usdYes : quote.usdNo;
     const byn = pyro ? quote.bynYes : quote.bynNo;
     total.classList.toggle('send-total--pyro', pyro);
     total.replaceChildren(
-      lettersEl('span', 'send-total__label', pyro ? 'Total with pyrotechnics' : 'Total without pyrotechnics'),
-      lettersEl('b', 'send-total__usd', `${usd} USD`),
-      lettersEl('span', 'send-total__byn', byn === null ? '' : `${byn} BYN`)
+      el('span', 'send-total__label', pyro ? 'Total with pyrotechnics' : 'Total without pyrotechnics'),
+      el('b', 'send-total__usd', `${usd} USD`),
+      el('span', 'send-total__byn', byn === null ? '' : `${byn} BYN`)
     );
   }
   pyroInput.addEventListener('change', showTotal);
   showTotal();
-  summary.append(lettersEl('div', 'result__word', inscription), options, toggles, total);
+  summary.append(el('div', 'result__word', inscription), options, toggles, total);
 
-  const dateLabel = lettersEl('label', 'send-label', 'Event date');
-  const dateField = lettersEl('span', 'letters-input send-field');
-  const dateText = lettersEl('input', 'send-date-text');
+  const dateLabel = el('label', 'send-label', 'Event date');
+  const dateField = el('span', 'letters-input send-field');
+  const dateText = el('input', 'send-date-text');
   dateText.type = 'text';
   dateText.inputMode = 'numeric';
   dateText.maxLength = 10;
@@ -525,7 +519,7 @@ function openSendDialog() {
   dateIcon.setAttribute('viewBox', '0 0 24 24');
   dateIcon.setAttribute('aria-hidden', 'true');
   dateIcon.innerHTML = '<rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/>';
-  const dateInput = lettersEl('input', 'send-date');
+  const dateInput = el('input', 'send-date');
   dateInput.type = 'date';
   dateInput.required = true;
   dateInput.min = isoDate(new Date());
@@ -542,8 +536,8 @@ function openSendDialog() {
   dateField.append(dateText, dateIcon, dateInput);
   dateLabel.appendChild(dateField);
 
-  const musicLabel = lettersEl('label', 'send-label', 'Music');
-  const musicInput = lettersEl('input', 'letters-input send-field send-music');
+  const musicLabel = el('label', 'send-label', 'Music');
+  const musicInput = el('input', 'letters-input send-field send-music');
   musicInput.type = 'text';
   musicInput.maxLength = MAX_MUSIC_LENGTH;
   musicInput.placeholder = 'Track name or link (optional)';
@@ -551,14 +545,14 @@ function openSendDialog() {
 
   let attachment = null;
   let attachmentUrl = '';
-  const drop = lettersEl('div', 'send-drop');
-  const fileInput = lettersEl('input', 'send-file');
+  const drop = el('div', 'send-drop');
+  const fileInput = el('input', 'send-file');
   fileInput.type = 'file';
   fileInput.accept = ATTACH_ACCEPT;
-  const dropHint = lettersEl('span', 'send-drop-hint', '🎵 Drop an MP3 or a picture here, or click to choose');
-  const preview = lettersEl('div', 'send-preview');
+  const dropHint = el('span', 'send-drop-hint', '🎵 Drop an MP3 or a picture here, or click to choose');
+  const preview = el('div', 'send-preview');
   drop.append(fileInput, dropHint, preview);
-  const fileError = lettersEl('p', 'letters-summary send-file-error');
+  const fileError = el('p', 'letters-summary send-file-error');
 
   function setAttachment(file) {
     fileError.textContent = '';
@@ -581,12 +575,12 @@ function openSendDialog() {
     }
     attachment = file;
     attachmentUrl = URL.createObjectURL(file);
-    const media = lettersEl(kind === 'audio' ? 'audio' : 'img', 'send-preview__media');
+    const media = el(kind === 'audio' ? 'audio' : 'img', 'send-preview__media');
     media.src = attachmentUrl;
     if (kind === 'audio') media.controls = true;
     else media.alt = file.name;
-    const info = lettersEl('span', 'send-preview__name', `${file.name} · ${file.size < 1024 * 1024 ? Math.ceil(file.size / 1024) + ' KB' : (file.size / 1024 / 1024).toFixed(1) + ' MB'}`);
-    const remove = lettersEl('button', 'send-preview__remove', '✕');
+    const info = el('span', 'send-preview__name', `${file.name} · ${file.size < 1024 * 1024 ? Math.ceil(file.size / 1024) + ' KB' : (file.size / 1024 / 1024).toFixed(1) + ' MB'}`);
+    const remove = el('button', 'send-preview__remove', '✕');
     remove.type = 'button';
     remove.setAttribute('aria-label', 'Remove file');
     remove.addEventListener('click', (e) => {
@@ -600,18 +594,18 @@ function openSendDialog() {
     if (kind === 'audio' && !musicInput.value.trim()) musicInput.value = trackName(file.name);
   }
 
-  const weatherLine = lettersEl('p', 'letters-summary send-weather');
-  const honeypot = lettersEl('input', 'send-honeypot');
+  const weatherLine = el('p', 'letters-summary send-weather');
+  const honeypot = el('input', 'send-honeypot');
   honeypot.tabIndex = -1;
   honeypot.autocomplete = 'off';
   honeypot.setAttribute('aria-hidden', 'true');
 
-  const status = lettersEl('p', 'send-status');
+  const status = el('p', 'send-status');
   status.setAttribute('role', 'status');
-  const actions = lettersEl('div', 'send-actions');
-  const cancelBtn = lettersEl('button', 'send-btn send-btn--ghost', 'Cancel');
+  const actions = el('div', 'send-actions');
+  const cancelBtn = el('button', 'send-btn send-btn--ghost', 'Cancel');
   cancelBtn.type = 'button';
-  const sendBtn = lettersEl('button', 'send-btn', 'Send ➤');
+  const sendBtn = el('button', 'send-btn', 'Send ➤');
   sendBtn.type = 'button';
   actions.append(cancelBtn, sendBtn);
 
@@ -799,22 +793,22 @@ fetch(NBRB_USD_RATE_URL)
     return rates.json();
   })
   .then((rates) => getAPI(rates))
-  .catch(() => showRate([chipPart('span', 'chip__muted', 'USD rate unavailable')]));
+  .catch(() => showRate([el('span', 'chip__muted', 'USD rate unavailable')]));
 
 function getAPI(response) {
   const rate = response.Cur_OfficialRate;
   if (typeof rate !== 'number' || typeof response.Date !== 'string') {
-    showRate([chipPart('span', 'chip__muted', 'USD rate unavailable')]);
+    showRate([el('span', 'chip__muted', 'USD rate unavailable')]);
     return;
   }
   state.rate = rate;
   const dateRateResult = response.Date.slice(0, 10).split('-').reverse().join('.');
   state.rateDate = dateRateResult;
   showRate([
-    chipPart('span', 'chip__label', 'USD'),
-    chipPart('b', 'chip__value', state.rate.toFixed(4)),
-    chipPart('span', 'chip__unit', 'BYN'),
-    chipPart('span', 'chip__muted rate__date', dateRateResult),
+    el('span', 'chip__label', 'USD'),
+    el('b', 'chip__value', state.rate.toFixed(4)),
+    el('span', 'chip__unit', 'BYN'),
+    el('span', 'chip__muted rate__date', dateRateResult),
   ]);
   onInput();
 }
@@ -822,13 +816,6 @@ function getAPI(response) {
 function showRate(parts) {
   document.getElementById('rate').replaceChildren(...parts);
   fitUnderHeader();
-}
-
-function chipPart(tag, className, text) {
-  const el = document.createElement(tag);
-  if (className) el.className = className;
-  el.textContent = text;
-  return el;
 }
 
 function fitUnderHeader() {
@@ -862,7 +849,7 @@ fetch(
   .catch(() => {
     weatherDate.disabled = true;
     document.querySelector('.weather__when').hidden = true;
-    weatherInfo.replaceChildren(chipPart('span', 'chip__muted', 'Forecast unavailable'));
+    weatherInfo.replaceChildren(el('span', 'chip__muted', 'Forecast unavailable'));
     fitUnderHeader();
   });
 
@@ -881,15 +868,15 @@ function showWeather(date) {
 
   const i = state.forecast ? state.forecast.time.indexOf(date) : -1;
   if (i < 0) {
-    weatherInfo.replaceChildren(chipPart('span', 'chip__muted', 'No forecast'));
+    weatherInfo.replaceChildren(el('span', 'chip__muted', 'No forecast'));
     return;
   }
   const [icon, text] = WEATHER_CODES[state.forecast.weather_code[i]] || ['🌡️', 'Unknown'];
-  const iconEl = chipPart('span', 'weather__icon', icon);
+  const iconEl = el('span', 'weather__icon', icon);
   iconEl.title = text;
   weatherInfo.replaceChildren(
     iconEl,
-    chipPart(
+    el(
       'b',
       'chip__value',
       `${Math.round(state.forecast.temperature_2m_min[i])}…${Math.round(state.forecast.temperature_2m_max[i])}°C`
@@ -901,7 +888,7 @@ function showWeather(date) {
 
 // "💨 22 km/h"; on phones only "💨 22" is shown (the unit is hidden by CSS)
 function windPart(speed) {
-  const wind = chipPart('span', 'chip__muted', `💨 ${speed}`);
-  wind.appendChild(chipPart('span', 'chip__unit', ' km/h'));
+  const wind = el('span', 'chip__muted', `💨 ${speed}`);
+  wind.appendChild(el('span', 'chip__unit', ' km/h'));
   return wind;
 }
