@@ -101,15 +101,17 @@ ui/mode-switch.js     the Price | Letters switch
 ui/send-dialog.js     the "Send to Telegram" dialog: options, date, music, file, sending
 ui/upload-toast.js    background upload of a track or picture with a status toast
 tests/                npm test
+scripts/              npm run bump: new file versions in index.html
 style-calc.css        styles and responsive breakpoints
 telegram-relay/       Google Apps Script that sends requests to Telegram
 assets/               background video (webm + mp4), icons, favicon
 docs/screenshot.png   screenshot for this README
 ```
 
-GitHub Pages lets browsers cache files for 10 minutes, so `index.html` loads the CSS and JS with a version
-query (`style-calc.css?v=20261022`). **After changing the CSS or JS, bump this value** — otherwise visitors can
-get the new page with the old styles or script.
+GitHub Pages lets browsers cache files for 10 minutes, so every file is loaded with a version query
+(`config.js?v=202612091702`). The modules import each other by plain paths (`../config.js`); the versions live in
+one place, the import map in `index.html`. **After changing the CSS or JS run `npm run bump`**: it writes a new
+version for every module, `style-calc.css` and the main script.
 
 ## Exchange rate handling
 

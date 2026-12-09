@@ -1,7 +1,7 @@
 /** @format */
-import { TIMING, UPLOAD_ATTEMPTS, UPLOAD_RETRY_DELAYS_MS } from '../config.js?v=20261204j';
-import { el } from '../lib/dom.js?v=20261204d';
-import { postToRelay } from '../api/relay.js?v=20261204h';
+import { TIMING, UPLOAD_ATTEMPTS, UPLOAD_RETRY_DELAYS_MS } from '../config.js';
+import { el } from '../lib/dom.js';
+import { postToRelay } from '../api/relay.js';
 
 function showUploadToast(text, kind, retry) {
   let toast = document.querySelector('.send-toast');

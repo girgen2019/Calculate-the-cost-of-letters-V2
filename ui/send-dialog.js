@@ -6,13 +6,13 @@ import {
   ATTACH_ACCEPT,
   MAX_MUSIC_LENGTH,
   TIMING,
-} from '../config.js?v=20261204j';
-import { input, defaultPlace, doublePyro, weatherDate, state } from '../state.js?v=20261209c';
-import { el } from '../lib/dom.js?v=20261204d';
-import { isoDate, trackName } from '../lib/text.js?v=20261204g';
-import { postToRelay, fileType, readAsBase64 } from '../api/relay.js?v=20261204h';
-import { weatherFor } from '../domain/weather.js?v=20261209d';
-import { uploadInBackground } from './upload-toast.js?v=20261204k';
+} from '../config.js';
+import { input, defaultPlace, doublePyro, weatherDate, state } from '../state.js';
+import { el } from '../lib/dom.js';
+import { isoDate, trackName } from '../lib/text.js';
+import { postToRelay, fileType, readAsBase64 } from '../api/relay.js';
+import { weatherFor } from '../domain/weather.js';
+import { uploadInBackground } from './upload-toast.js';
 
 export function openSendDialog() {
   const inscription = input.value.trim();

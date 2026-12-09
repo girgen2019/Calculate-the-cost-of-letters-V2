@@ -1,5 +1,5 @@
 /** @format */
-import { WEATHER_CODES } from '../config.js?v=20261204j';
+import { WEATHER_CODES } from '../config.js';
 
 const round = (n) => Math.round(n) || 0;
 

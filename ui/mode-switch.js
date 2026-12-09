@@ -1,6 +1,6 @@
 /** @format */
-import { input, modeSwitch, modeButtons } from '../state.js?v=20261209c';
-import { openLettersCheck } from './letters-dialog.js?v=20261204e';
+import { input, modeSwitch, modeButtons } from '../state.js';
+import { openLettersCheck } from './letters-dialog.js';
 
 function setMode(mode) {
   modeSwitch.dataset.active = mode;

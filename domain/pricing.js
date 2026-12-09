@@ -1,6 +1,6 @@
 /** @format */
 // Price of an inscription. Pure logic: gets numbers, returns numbers, does not touch the page.
-import { PRICE } from '../config.js?v=20261204j';
+import { PRICE } from '../config.js';
 
 // Letters and hearts with the discount: everything above DISCOUNT_FROM costs half
 export function discountedSum(letters, hearts) {

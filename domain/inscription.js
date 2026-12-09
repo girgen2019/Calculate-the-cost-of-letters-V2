@@ -1,5 +1,5 @@
 /** @format */
-import { HEART_CHAR_CODE } from '../config.js?v=20261204j';
+import { HEART_CHAR_CODE } from '../config.js';
 
 export const HEART = String.fromCharCode(HEART_CHAR_CODE);
 

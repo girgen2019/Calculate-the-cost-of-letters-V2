@@ -1,5 +1,5 @@
 /** @format */
-import { TELEGRAM_RELAY_URL, AUDIO_TYPES } from '../config.js?v=20261204j';
+import { TELEGRAM_RELAY_URL, AUDIO_TYPES } from '../config.js';
 
 export async function postToRelay(body) {
   const res = await fetch(TELEGRAM_RELAY_URL, {

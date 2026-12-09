@@ -1,6 +1,6 @@
 /** @format */
-import { STOCK_LETTERS } from '../config.js?v=20261204j';
-import { parseInscription } from './inscription.js?v=20261120c';
+import { STOCK_LETTERS } from '../config.js';
+import { parseInscription } from './inscription.js';
 
 export function findLetters(word, stock = STOCK_LETTERS) {
   const left = [...stock];

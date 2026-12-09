@@ -6,14 +6,14 @@ import {
   NBRB_USD_RATE_URL,
   PRICE,
   LAYOUT,
-} from './config.js?v=20261204j';
-import { basePrices, fountainsPrice, robinsonPrice, toByn } from './domain/pricing.js?v=20261201a';
-import { HEART, isHeart, parseInscription } from './domain/inscription.js?v=20261120c';
-import { el } from './lib/dom.js?v=20261204d';
-import { dayWeather } from './domain/weather.js?v=20261209d';
-import { ruPlural } from './lib/text.js?v=20261204g';
-import { openSendDialog } from './ui/send-dialog.js?v=20261209d';
-import { initModeSwitch } from './ui/mode-switch.js?v=20261209c';
+} from './config.js';
+import { basePrices, fountainsPrice, robinsonPrice, toByn } from './domain/pricing.js';
+import { HEART, isHeart, parseInscription } from './domain/inscription.js';
+import { el } from './lib/dom.js';
+import { dayWeather } from './domain/weather.js';
+import { ruPlural } from './lib/text.js';
+import { openSendDialog } from './ui/send-dialog.js';
+import { initModeSwitch } from './ui/mode-switch.js';
 import {
   input,
   clearButton,
@@ -32,7 +32,7 @@ import {
   topbar,
   mainBlock,
   state,
-} from './state.js?v=20261209c';
+} from './state.js';
 
 initModeSwitch();
 

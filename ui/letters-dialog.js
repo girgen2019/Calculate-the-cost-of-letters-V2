@@ -1,7 +1,7 @@
 /** @format */
-import { TIMING } from '../config.js?v=20261204j';
-import { findLetters } from '../domain/letters-stock.js?v=20261204c';
-import { el } from '../lib/dom.js?v=20261204d';
+import { TIMING } from '../config.js';
+import { findLetters } from '../domain/letters-stock.js';
+import { el } from '../lib/dom.js';
 
 export function openLettersCheck(onClose) {
   if (document.querySelector('.letters-overlay')) return;
