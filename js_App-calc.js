@@ -2,7 +2,6 @@
 import {
   TELEGRAM_RELAY_URL,
   ROBINSON_CLUB,
-  WEATHER_CODES,
   FORECAST_DAYS,
   NBRB_USD_RATE_URL,
   PRICE,
@@ -11,8 +10,9 @@ import {
 import { basePrices, fountainsPrice, robinsonPrice, toByn } from './domain/pricing.js?v=20261201a';
 import { HEART, isHeart, parseInscription } from './domain/inscription.js?v=20261120c';
 import { el } from './lib/dom.js?v=20261204d';
+import { dayWeather } from './domain/weather.js?v=20261209d';
 import { ruPlural } from './lib/text.js?v=20261204g';
-import { openSendDialog } from './ui/send-dialog.js?v=20261209c';
+import { openSendDialog } from './ui/send-dialog.js?v=20261209d';
 import { initModeSwitch } from './ui/mode-switch.js?v=20261209c';
 import {
   input,
@@ -303,23 +303,14 @@ function showWeather(date) {
   weatherDateFull.textContent = `${d}.${m}.${y}`;
   weatherDateShort.textContent = `${d}.${m}`;
 
-  const i = state.forecast ? state.forecast.time.indexOf(date) : -1;
-  if (i < 0) {
+  const day = dayWeather(state.forecast, date);
+  if (!day) {
     weatherInfo.replaceChildren(el('span', 'chip__muted', 'No forecast'));
     return;
   }
-  const [icon, text] = WEATHER_CODES[state.forecast.weather_code[i]] || ['🌡️', 'Unknown'];
-  const iconEl = el('span', 'weather__icon', icon);
-  iconEl.title = text;
-  weatherInfo.replaceChildren(
-    iconEl,
-    el(
-      'b',
-      'chip__value',
-      `${Math.round(state.forecast.temperature_2m_min[i])}…${Math.round(state.forecast.temperature_2m_max[i])}°C`
-    ),
-    windPart(Math.round(state.forecast.wind_speed_10m_max[i]))
-  );
+  const iconEl = el('span', 'weather__icon', day.icon);
+  iconEl.title = day.text || 'Unknown';
+  weatherInfo.replaceChildren(iconEl, el('b', 'chip__value', `${day.min}…${day.max}°C`), windPart(day.wind));
   fitUnderHeader();
 }
 

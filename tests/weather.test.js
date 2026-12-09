@@ -1,7 +1,7 @@
 /** @format */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { weatherFor } from '../domain/weather.js';
+import { dayWeather, weatherFor } from '../domain/weather.js';
 
 const forecast = {
   time: ['2026-12-04', '2026-12-05'],
@@ -22,4 +22,14 @@ test('an unknown weather code still gives the temperature and the wind', () => {
 test('a date outside the forecast or no forecast at all gives an empty string', () => {
   assert.equal(weatherFor(forecast, '2027-06-15'), '');
   assert.equal(weatherFor(null, '2026-12-04'), '');
+});
+
+test('dayWeather gives the parts of one day, rounded', () => {
+  assert.deepEqual(dayWeather(forecast, '2026-12-04'), { icon: '🌧️', text: 'Light rain', min: 0, max: 2, wind: 21 });
+});
+
+test('dayWeather: unknown code -> 🌡️ and empty text; no day or no forecast -> null', () => {
+  assert.deepEqual(dayWeather(forecast, '2026-12-05'), { icon: '🌡️', text: '', min: -11, max: 2, wind: 28 });
+  assert.equal(dayWeather(forecast, '2027-06-15'), null);
+  assert.equal(dayWeather(null, '2026-12-04'), null);
 });

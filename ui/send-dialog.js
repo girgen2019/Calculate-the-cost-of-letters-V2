@@ -11,7 +11,7 @@ import { input, defaultPlace, doublePyro, weatherDate, state } from '../state.js
 import { el } from '../lib/dom.js?v=20261204d';
 import { isoDate, trackName } from '../lib/text.js?v=20261204g';
 import { postToRelay, fileType, readAsBase64 } from '../api/relay.js?v=20261204h';
-import { weatherFor } from '../domain/weather.js?v=20261204l';
+import { weatherFor } from '../domain/weather.js?v=20261209d';
 import { uploadInBackground } from './upload-toast.js?v=20261204k';
 
 export function openSendDialog() {
