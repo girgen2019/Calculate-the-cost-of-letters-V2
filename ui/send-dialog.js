@@ -46,10 +46,12 @@ export function openSendDialog() {
   }
   const fountains = toggle('Double fountains', doublePyro.checked);
   fountains.box.addEventListener('change', () => {
-    if (doublePyro.checked !== fountains.box.checked) doublePyro.click();
+    if (doublePyro.checked !== fountains.box.checked) {
+      doublePyro.checked = fountains.box.checked;
+      doublePyro.dispatchEvent(new Event('change'));
+    }
     quote = { ...state.quote };
     showTotal();
-    fountains.box.focus(); // the calculator moves the focus to its input; keep it in the dialog
   });
   const pyroToggle = toggle('With pyrotechnics', false);
   const pyroInput = pyroToggle.box;

@@ -12,7 +12,7 @@ import { basePrices, fountainsPrice, robinsonPrice, toByn } from './domain/prici
 import { HEART, isHeart, parseInscription } from './domain/inscription.js?v=20261120c';
 import { el } from './lib/dom.js?v=20261204d';
 import { ruPlural } from './lib/text.js?v=20261204g';
-import { openSendDialog } from './ui/send-dialog.js?v=20261204m';
+import { openSendDialog } from './ui/send-dialog.js?v=20261209b';
 import { initModeSwitch } from './ui/mode-switch.js?v=20261204f';
 import {
   input,
@@ -27,28 +27,12 @@ import {
 
 initModeSwitch();
 
-doublePyro.addEventListener('change', () => {
-  if (!doublePyro.hasAttribute('checked')) {
-    doublePyro.setAttribute('checked', true);
-    onInput();
-    input.focus();
-  } else if (doublePyro.hasAttribute('checked')) {
-    doublePyro.removeAttribute('checked');
-    onInput();
-    input.focus();
-  }
-});
-defaultPlace.addEventListener('click', () => {
-  if (!defaultPlace.hasAttribute('checked')) {
-    defaultPlace.setAttribute('checked', true);
-    onInput();
-    input.focus();
-  } else if (defaultPlace.hasAttribute('checked')) {
-    defaultPlace.removeAttribute('checked');
-    onInput();
-    input.focus();
-  }
-});
+function onOptionChange(e) {
+  onInput();
+  if (e.isTrusted) input.focus();
+}
+doublePyro.addEventListener('change', onOptionChange);
+defaultPlace.addEventListener('change', onOptionChange);
 
 // Shows the two prices as cards, the price breakdown, the whole inscription and its letter tiles
 // usdNo / usdYes: the base prices without the Robinson club surcharge
