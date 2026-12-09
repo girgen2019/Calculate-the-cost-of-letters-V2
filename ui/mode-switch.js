@@ -1,5 +1,5 @@
 /** @format */
-import { input, modeSwitch, modeButtons } from '../state.js?v=20261204b';
+import { input, modeSwitch, modeButtons } from '../state.js?v=20261209c';
 import { openLettersCheck } from './letters-dialog.js?v=20261204e';
 
 function setMode(mode) {

@@ -7,7 +7,7 @@ import {
   MAX_MUSIC_LENGTH,
   TIMING,
 } from '../config.js?v=20261204j';
-import { input, defaultPlace, doublePyro, weatherDate, state } from '../state.js?v=20261204b';
+import { input, defaultPlace, doublePyro, weatherDate, state } from '../state.js?v=20261209c';
 import { el } from '../lib/dom.js?v=20261204d';
 import { isoDate, trackName } from '../lib/text.js?v=20261204g';
 import { postToRelay, fileType, readAsBase64 } from '../api/relay.js?v=20261204h';

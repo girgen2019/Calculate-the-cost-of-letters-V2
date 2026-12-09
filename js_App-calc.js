@@ -12,18 +12,27 @@ import { basePrices, fountainsPrice, robinsonPrice, toByn } from './domain/prici
 import { HEART, isHeart, parseInscription } from './domain/inscription.js?v=20261120c';
 import { el } from './lib/dom.js?v=20261204d';
 import { ruPlural } from './lib/text.js?v=20261204g';
-import { openSendDialog } from './ui/send-dialog.js?v=20261209b';
-import { initModeSwitch } from './ui/mode-switch.js?v=20261204f';
+import { openSendDialog } from './ui/send-dialog.js?v=20261209c';
+import { initModeSwitch } from './ui/mode-switch.js?v=20261209c';
 import {
   input,
+  clearButton,
+  sendButton,
+  output,
   defaultPlace,
   defaultPlaceFocus,
   doublePyro,
   heartClick,
   weatherDate,
   weatherInfo,
+  weatherWhen,
+  weatherDateFull,
+  weatherDateShort,
+  rateChip,
+  topbar,
+  mainBlock,
   state,
-} from './state.js?v=20261204b';
+} from './state.js?v=20261209c';
 
 initModeSwitch();
 
@@ -90,7 +99,6 @@ const formatUsd = (n) => (Number.isInteger(n) ? String(n) : n.toFixed(1));
 
 // counts: { letters, hearts, units } from parseInscription — not counted again here
 function renderResult(chars, prices, rows, { letters, hearts, units }) {
-  const output = document.getElementById('output');
   if (!chars.length) {
     output.replaceChildren(el('p', 'result__empty', 'Type an inscription to see the price'));
     fitResult();
@@ -136,7 +144,7 @@ function renderResult(chars, prices, rows, { letters, hearts, units }) {
       letters + (letters === 1 ? ' letter' : ' letters') + (hearts ? ' + ' + hearts + (hearts === 1 ? ' heart' : ' hearts') : '')
     )
   );
-  const word = el('div', 'result__word', document.getElementById('input').value.trim());
+  const word = el('div', 'result__word', input.value.trim());
   const list = el('div', 'letters-list result__letters');
   chars.forEach((ch) =>
     list.appendChild(
@@ -153,7 +161,6 @@ function renderResult(chars, prices, rows, { letters, hearts, units }) {
 // The result block takes the free height down to the bottom of the window;
 // only the letter tiles scroll, so the prices always stay visible
 function fitResult() {
-  const output = document.getElementById('output');
   const free = window.innerHeight - output.getBoundingClientRect().top - LAYOUT.RESULT_BOTTOM_GAP;
   // Too little room (phone in landscape): no limit, the page scrolls instead (see CSS max-height: 520px)
   output.style.maxHeight = free >= LAYOUT.RESULT_MIN_HEIGHT ? free + 'px' : '';
@@ -194,21 +201,19 @@ function addHeart() {
 }
 
 function onInput() {
-  // By id, not "the first input on the page": the header has a date input before it
-  const text = document.getElementById('input').value;
-  document.getElementById('inputClear').hidden = !text;
+  const text = input.value;
+  clearButton.hidden = !text;
   // ➤ only when the Telegram relay is configured and there is something to send
-  document.getElementById('inputSend').hidden = !TELEGRAM_RELAY_URL || !text.trim();
+  sendButton.hidden = !TELEGRAM_RELAY_URL || !text.trim();
   checkString(text.trim());
 }
 
-document.getElementById('inputSend').addEventListener('click', openSendDialog);
+sendButton.addEventListener('click', openSendDialog);
 
-document.getElementById('inputClear').addEventListener('click', () => {
-  const field = document.getElementById('input');
-  field.value = '';
+clearButton.addEventListener('click', () => {
+  input.value = '';
   onInput();
-  field.focus();
+  input.focus();
 });
 
 input.addEventListener('input', onInput);
@@ -247,13 +252,12 @@ function getAPI(response) {
 }
 
 function showRate(parts) {
-  document.getElementById('rate').replaceChildren(...parts);
+  rateChip.replaceChildren(...parts);
   fitUnderHeader();
 }
 
 function fitUnderHeader() {
-  const header = document.querySelector('.topbar');
-  document.querySelector('.main').style.paddingTop = header.offsetHeight + LAYOUT.HEADER_GAP + 'px';
+  mainBlock.style.paddingTop = topbar.offsetHeight + LAYOUT.HEADER_GAP + 'px';
   fitResult();
 }
 window.addEventListener('resize', fitUnderHeader);
@@ -281,7 +285,7 @@ fetch(
   })
   .catch(() => {
     weatherDate.disabled = true;
-    document.querySelector('.weather__when').hidden = true;
+    weatherWhen.hidden = true;
     weatherInfo.replaceChildren(el('span', 'chip__muted', 'Forecast unavailable'));
     fitUnderHeader();
   });
@@ -296,8 +300,8 @@ weatherDate.addEventListener('click', () => {
 
 function showWeather(date) {
   const [y, m, d] = date.split('-');
-  document.getElementById('weatherDateFull').textContent = `${d}.${m}.${y}`;
-  document.getElementById('weatherDateShort').textContent = `${d}.${m}`;
+  weatherDateFull.textContent = `${d}.${m}.${y}`;
+  weatherDateShort.textContent = `${d}.${m}`;
 
   const i = state.forecast ? state.forecast.time.indexOf(date) : -1;
   if (i < 0) {
