@@ -30,30 +30,30 @@ initModeSwitch();
 doublePyro.addEventListener('change', () => {
   if (!doublePyro.hasAttribute('checked')) {
     doublePyro.setAttribute('checked', true);
-    addDoubleFountain();
     onInput();
+    input.focus();
   } else if (doublePyro.hasAttribute('checked')) {
     doublePyro.removeAttribute('checked');
-    addDoubleFountain();
     onInput();
+    input.focus();
   }
 });
 defaultPlace.addEventListener('click', () => {
   if (!defaultPlace.hasAttribute('checked')) {
     defaultPlace.setAttribute('checked', true);
-    addFiveBaks();
     onInput();
+    input.focus();
   } else if (defaultPlace.hasAttribute('checked')) {
     defaultPlace.removeAttribute('checked');
-    addFiveBaks();
     onInput();
+    input.focus();
   }
 });
 
 // Shows the two prices as cards, the price breakdown, the whole inscription and its letter tiles
 // usdNo / usdYes: the base prices without the Robinson club surcharge
 function getResult(chars, usdNo, usdYes, counts) {
-  const venue = addFiveBaks();
+  const venue = venueUsd();
   // BYN in one place, domain/pricing.js; null without a rate ("BYN n/a")
   const bynNo = toByn(usdNo, venue, state.rate);
   const bynYes = toByn(usdYes, venue, state.rate);
@@ -85,7 +85,7 @@ function getResult(chars, usdNo, usdYes, counts) {
 // The internal steps of the formula in prepareResult (the 30 USD threshold and rounding up)
 // stay under the hood and are not shown as separate lines.
 function breakdownRows({ letters, hearts }, venue, totalNo, totalYes) {
-  const fountains = addDoubleFountain();
+  const fountains = fountainsUsd();
   const pyro = (letters + hearts) * PRICE.PYRO_PER_UNIT;
   // One line for the inscription with the discount (and rounding) already applied:
   // it is whatever the formula gives without the options, so the lines always add up to the totals
@@ -195,14 +195,8 @@ function prepareResult(inscription) {
   );
 }
 
-function addDoubleFountain() {
-  return fountainsPrice(doublePyro.checked);
-}
-
-function addFiveBaks() {
-  input.focus();
-  return robinsonPrice(defaultPlace.checked);
-}
+const fountainsUsd = () => fountainsPrice(doublePyro.checked);
+const venueUsd = () => robinsonPrice(defaultPlace.checked);
 
 // The text is split into characters in domain/inscription.js
 function checkString(str) {
