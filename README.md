@@ -81,7 +81,7 @@ npm test
 
 Node's built-in test runner, no dependencies and no browser: the tests import the pure logic from `domain/`.
 Now covered: `domain/inscription.js` (letters, hearts, spaces, upper case) and `domain/letters-stock.js`
-(letters in stock / missing, extra copies of a letter), `lib/text.js` (plural forms, dates, track names), `domain/weather.js` (weather line for a date), `domain/quote.js` (prices for every option combination, no rate).
+(letters in stock / missing, extra copies of a letter), `lib/text.js` (plural forms, dates, track names), `domain/weather.js` (weather line for a date), `domain/quote.js` (prices for every option combination, no rate, the Telegram counts text, breakdown rows that add up to the totals).
 
 ## Project structure
 

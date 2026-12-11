@@ -32,3 +32,46 @@ test('empty text or only spaces: no quote', () => {
   assert.equal(calculateQuote({ text: '', robinson: true, fountains: true, rate: 3 }), null);
   assert.equal(calculateQuote({ text: '   ', robinson: true, fountains: true, rate: 3 }), null);
 });
+
+const quote = (text, robinson, fountains) => calculateQuote({ text, robinson, fountains, rate: 3 });
+
+test('countsText for Telegram: Russian plural forms, letters + hearts', () => {
+  assert.equal(quote('Мама❤', true, false).countsText, '4 буквы + 1 сердце');
+  assert.equal(quote('А', true, false).countsText, '1 буква');
+  assert.equal(quote('Любовь', true, false).countsText, '6 букв');
+  assert.equal(quote('❤❤', true, false).countsText, '2 сердца');
+  assert.equal(quote('Мир❤❤❤❤❤', true, false).countsText, '3 буквы + 5 сердец');
+});
+
+test('breakdown of "Мама❤" with both options', () => {
+  assert.deepEqual(quote('Мама❤', true, true).breakdown, [
+    { label: 'Letters 4 + Hearts 1 (discount applied)', usd: 58 },
+    { label: 'Double fountains', usd: 16 },
+    { label: 'Robinson club', usd: 5 },
+    { label: 'Without pyrotechnics', usd: 79, kind: 'total' },
+    { label: 'Pyrotechnics 5 × 8', usd: 40 },
+    { label: 'With pyrotechnics', usd: 119, kind: 'total accent' },
+  ]);
+});
+
+test('breakdown without options has no option rows; only hearts are named as hearts', () => {
+  assert.deepEqual(
+    quote('❤❤', false, false).breakdown.map((row) => row.label),
+    ['Hearts 2 (discount applied)', 'Without pyrotechnics', 'Pyrotechnics 2 × 8', 'With pyrotechnics']
+  );
+});
+
+test('breakdown rows always add up to both totals', () => {
+  for (const text of ['А', 'Мама❤', '❤', 'С днём рождения', 'Мир❤❤❤❤❤', 'абвгдеёжзийклмнопрстуфхцчшщъыьэюя']) {
+    for (const robinson of [false, true]) {
+      for (const fountains of [false, true]) {
+        const { breakdown, prices } = quote(text, robinson, fountains);
+        const items = breakdown.filter((row) => !row.kind);
+        const pyro = items.pop();
+        const withoutPyro = items.reduce((sum, row) => sum + row.usd, 0);
+        assert.equal(withoutPyro, prices.usdNo, `${text} ${robinson} ${fountains}: without pyrotechnics`);
+        assert.equal(withoutPyro + pyro.usd, prices.usdYes, `${text} ${robinson} ${fountains}: with pyrotechnics`);
+      }
+    }
+  }
+});
