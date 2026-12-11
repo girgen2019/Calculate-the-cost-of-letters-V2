@@ -4,10 +4,8 @@ import {
   ROBINSON_CLUB,
   FORECAST_DAYS,
   NBRB_USD_RATE_URL,
-  PRICE,
   LAYOUT,
 } from './config.js';
-import { fountainsPrice, robinsonPrice } from './domain/pricing.js';
 import { calculateQuote } from './domain/quote.js';
 import { HEART, isHeart } from './domain/inscription.js';
 import { el } from './lib/dom.js';
@@ -43,56 +41,15 @@ function onOptionChange(e) {
 doublePyro.addEventListener('change', onOptionChange);
 defaultPlace.addEventListener('change', onOptionChange);
 
-function showResult(quote) {
-  if (!quote) {
-    renderResult([], [], [], {});
-    return;
-  }
-  const { chars, counts, prices } = quote;
-  renderResult(
-    chars,
-    [
-      { label: 'Without pyrotechnics', usd: prices.usdNo, byn: prices.bynNo },
-      { label: 'With pyrotechnics', usd: prices.usdYes, byn: prices.bynYes, accent: true },
-    ],
-    breakdownRows(counts, venueUsd(), prices.usdNo, prices.usdYes),
-    counts
-  );
-}
-
-// What the viewer sees: price-list items, options and the totals.
-// The internal steps of the formula in prepareResult (the 30 USD threshold and rounding up)
-// stay under the hood and are not shown as separate lines.
-function breakdownRows({ letters, hearts }, venue, totalNo, totalYes) {
-  const fountains = fountainsUsd();
-  const pyro = (letters + hearts) * PRICE.PYRO_PER_UNIT;
-  // One line for the inscription with the discount (and rounding) already applied:
-  // it is whatever the formula gives without the options, so the lines always add up to the totals
-  const inscription = totalNo - venue - fountains;
-  const label =
-    [letters ? `Letters ${letters}` : '', hearts ? `Hearts ${hearts}` : ''].filter(Boolean).join(' + ') +
-    ' (discount applied)';
-  const rows = [[label, inscription]];
-  if (fountains) rows.push(['Double fountains', fountains]);
-  if (venue) rows.push(['Robinson club', venue]);
-  rows.push(['Without pyrotechnics', totalNo, 'total']);
-  rows.push([`Pyrotechnics ${letters + hearts} × ${PRICE.PYRO_PER_UNIT}`, pyro]);
-  rows.push(['With pyrotechnics', totalYes, 'total accent']);
-  return rows;
-}
-
 const formatUsd = (n) => (Number.isInteger(n) ? String(n) : n.toFixed(1));
+const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
 
-// counts: { letters, hearts, units } from parseInscription — not counted again here
-function renderResult(chars, prices, rows, { letters, hearts, units }) {
-  if (!chars.length) {
-    output.replaceChildren(el('p', 'result__empty', 'Type an inscription to see the price'));
-    fitResult();
-    return;
-  }
-
+function priceCards({ usdNo, usdYes, bynNo, bynYes }) {
   const cards = el('div', 'result__prices');
-  prices.forEach((p) => {
+  [
+    { label: 'Without pyrotechnics', usd: usdNo, byn: bynNo },
+    { label: 'With pyrotechnics', usd: usdYes, byn: bynYes, accent: true },
+  ].forEach((p) => {
     const card = el('div', 'price-card' + (p.accent ? ' price-card--accent' : ''));
     const usd = el('div', 'price-card__usd');
     usd.append(el('b', '', String(p.usd)), el('span', '', ' USD'));
@@ -103,7 +60,10 @@ function renderResult(chars, prices, rows, { letters, hearts, units }) {
     );
     cards.appendChild(card);
   });
+  return cards;
+}
 
+function breakdownBlock(rows) {
   const details = el('details', 'breakdown');
   if (state.breakdownOpen === null) state.breakdownOpen = window.innerHeight >= LAYOUT.BREAKDOWN_OPEN_MIN_HEIGHT;
   details.open = state.breakdownOpen;
@@ -113,34 +73,35 @@ function renderResult(chars, prices, rows, { letters, hearts, units }) {
   });
   details.appendChild(el('summary', 'breakdown__summary', 'Price breakdown'));
   const table = el('div', 'breakdown__rows');
-  rows.forEach(([label, usd, kind]) => {
-    const row = el('div', 'breakdown__row' + (kind ? ' ' + kind.split(' ').map((k) => 'breakdown__row--' + k).join(' ') : ''));
+  rows.forEach(({ label, usd, kind }) => {
+    const modifiers = kind ? kind.split(' ').map((k) => ' breakdown__row--' + k).join('') : '';
+    const row = el('div', 'breakdown__row' + modifiers);
     row.append(el('span', '', label), el('span', 'breakdown__usd', (kind ? '' : '+ ') + formatUsd(usd) + ' USD'));
     table.appendChild(row);
   });
   details.appendChild(table);
+  return details;
+}
 
+function inscriptionBlock(chars, { letters, hearts, units }) {
   const head = el('div', 'letters-group__head');
   head.append(
     el('span', 'letters-group__label', 'Inscription'),
-    el('span', 'letters-badge', units + (units > 1 ? ' units' : ' unit')),
-    el(
-      'span',
-      'result__counts',
-      letters + (letters === 1 ? ' letter' : ' letters') + (hearts ? ' + ' + hearts + (hearts === 1 ? ' heart' : ' hearts') : '')
-    )
+    el('span', 'letters-badge', plural(units, 'unit')),
+    el('span', 'result__counts', plural(letters, 'letter') + (hearts ? ' + ' + plural(hearts, 'heart') : ''))
   );
-  const word = el('div', 'result__word', input.value.trim());
   const list = el('div', 'letters-list result__letters');
   chars.forEach((ch) =>
-    list.appendChild(
-      el('span', 'letters-key ' + (isHeart(ch) ? 'letters-key--heart' : 'letters-key--found'), ch)
-    )
+    list.appendChild(el('span', 'letters-key ' + (isHeart(ch) ? 'letters-key--heart' : 'letters-key--found'), ch))
   );
-  const inscription = el('div', 'result__inscription');
-  inscription.append(head, word, list);
+  const block = el('div', 'result__inscription');
+  block.append(head, el('div', 'result__word', input.value.trim()), list);
+  return block;
+}
 
-  output.replaceChildren(cards, details, inscription);
+function renderResult(quote) {
+  if (!quote) output.replaceChildren(el('p', 'result__empty', 'Type an inscription to see the price'));
+  else output.replaceChildren(priceCards(quote.prices), breakdownBlock(quote.breakdown), inscriptionBlock(quote.chars, quote.counts));
   fitResult();
 }
 
@@ -152,9 +113,6 @@ function fitResult() {
   output.style.maxHeight = free >= LAYOUT.RESULT_MIN_HEIGHT ? free + 'px' : '';
 }
 window.addEventListener('resize', fitResult);
-
-const fountainsUsd = () => fountainsPrice(doublePyro.checked);
-const venueUsd = () => robinsonPrice(defaultPlace.checked);
 
 function addHeart() {
   input.value += HEART;
@@ -174,7 +132,7 @@ function onInput() {
     rate: state.rate,
   });
   state.quote = quote && { ...quote.prices, counts: quote.countsText };
-  showResult(quote);
+  renderResult(quote);
 }
 
 sendButton.addEventListener('click', openSendDialog);
