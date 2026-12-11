@@ -7,11 +7,11 @@ import {
   PRICE,
   LAYOUT,
 } from './config.js';
-import { basePrices, fountainsPrice, robinsonPrice, toByn } from './domain/pricing.js';
-import { HEART, isHeart, parseInscription } from './domain/inscription.js';
+import { fountainsPrice, robinsonPrice } from './domain/pricing.js';
+import { calculateQuote } from './domain/quote.js';
+import { HEART, isHeart } from './domain/inscription.js';
 import { el } from './lib/dom.js';
 import { dayWeather } from './domain/weather.js';
-import { ruPlural } from './lib/text.js';
 import { openSendDialog } from './ui/send-dialog.js';
 import { initModeSwitch } from './ui/mode-switch.js';
 import {
@@ -43,33 +43,19 @@ function onOptionChange(e) {
 doublePyro.addEventListener('change', onOptionChange);
 defaultPlace.addEventListener('change', onOptionChange);
 
-// Shows the two prices as cards, the price breakdown, the whole inscription and its letter tiles
-// usdNo / usdYes: the base prices without the Robinson club surcharge
-function getResult(chars, usdNo, usdYes, counts) {
-  const venue = venueUsd();
-  // BYN in one place, domain/pricing.js; null without a rate ("BYN n/a")
-  const bynNo = toByn(usdNo, venue, state.rate);
-  const bynYes = toByn(usdYes, venue, state.rate);
-  // Snapshot for the "Send" dialog: exactly what the cards show
-  state.quote = chars.length
-    ? {
-        usdNo: usdNo + venue,
-        usdYes: usdYes + venue,
-        bynNo,
-        bynYes,
-        counts:
-          (counts.letters ? ruPlural(counts.letters, 'буква', 'буквы', 'букв') : '') +
-          (counts.letters && counts.hearts ? ' + ' : '') +
-          (counts.hearts ? ruPlural(counts.hearts, 'сердце', 'сердца', 'сердец') : ''),
-      }
-    : null;
+function showResult(quote) {
+  if (!quote) {
+    renderResult([], [], [], {});
+    return;
+  }
+  const { chars, counts, prices } = quote;
   renderResult(
     chars,
     [
-      { label: 'Without pyrotechnics', usd: usdNo + venue, byn: bynNo },
-      { label: 'With pyrotechnics', usd: usdYes + venue, byn: bynYes, accent: true },
+      { label: 'Without pyrotechnics', usd: prices.usdNo, byn: prices.bynNo },
+      { label: 'With pyrotechnics', usd: prices.usdYes, byn: prices.bynYes, accent: true },
     ],
-    breakdownRows(counts, venue, usdNo + venue, usdYes + venue),
+    breakdownRows(counts, venueUsd(), prices.usdNo, prices.usdYes),
     counts
   );
 }
@@ -167,32 +153,8 @@ function fitResult() {
 }
 window.addEventListener('resize', fitResult);
 
-// inscription: { chars, letters, hearts } from parseInscription — counted once, in domain/inscription.js
-function prepareResult(inscription) {
-  const { chars, letters: sumLetters, hearts: sumHearts } = inscription;
-  // The formula lives in domain/pricing.js
-  const { usdNo: resultNoPyrotechnics, usdYes: resultWithPyrotechnics } = basePrices(
-    sumLetters,
-    sumHearts,
-    doublePyro.checked
-  );
-
-  // BYN is counted in getResult with toByn(), together with the Robinson club surcharge
-  getResult(
-    chars,
-    resultNoPyrotechnics,
-    resultWithPyrotechnics,
-    inscription // letters, hearts and units for the price breakdown, the Telegram text and the result
-  );
-}
-
 const fountainsUsd = () => fountainsPrice(doublePyro.checked);
 const venueUsd = () => robinsonPrice(defaultPlace.checked);
-
-// The text is split into characters in domain/inscription.js
-function checkString(str) {
-  prepareResult(parseInscription(str));
-}
 
 function addHeart() {
   input.value += HEART;
@@ -205,7 +167,14 @@ function onInput() {
   clearButton.hidden = !text;
   // ➤ only when the Telegram relay is configured and there is something to send
   sendButton.hidden = !TELEGRAM_RELAY_URL || !text.trim();
-  checkString(text.trim());
+  const quote = calculateQuote({
+    text,
+    robinson: defaultPlace.checked,
+    fountains: doublePyro.checked,
+    rate: state.rate,
+  });
+  state.quote = quote && { ...quote.prices, counts: quote.countsText };
+  showResult(quote);
 }
 
 sendButton.addEventListener('click', openSendDialog);
