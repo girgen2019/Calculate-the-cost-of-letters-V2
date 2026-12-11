@@ -81,7 +81,7 @@ npm test
 
 Node's built-in test runner, no dependencies and no browser: the tests import the pure logic from `domain/`.
 Now covered: `domain/inscription.js` (letters, hearts, spaces, upper case) and `domain/letters-stock.js`
-(letters in stock / missing, extra copies of a letter), `lib/text.js` (plural forms, dates, track names), `domain/weather.js` (weather line for a date).
+(letters in stock / missing, extra copies of a letter), `lib/text.js` (plural forms, dates, track names), `domain/weather.js` (weather line for a date), `domain/quote.js` (prices for every option combination, no rate).
 
 ## Project structure
 
@@ -90,6 +90,7 @@ index.html            page layout: input, options, result block, video backgroun
 js_App-calc.js        page logic: result, options, NBRB rate and Open-Meteo weather; imports the modules below
 config.js             prices, limits, addresses, layout sizes and timings in one place
 domain/pricing.js     the price formula (pure, no page code)
+domain/quote.js       calculateQuote(): the whole quote for an inscription and options (pure)
 domain/inscription.js text -> characters, letters, hearts (pure, no page code)
 domain/letters-stock.js which letters of a word are in stock and which are missing (pure)
 domain/weather.js     weather line for a date from the Open-Meteo forecast (pure)
