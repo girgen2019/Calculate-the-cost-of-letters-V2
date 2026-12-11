@@ -31,7 +31,8 @@ hearts) for events — and checks whether the inscription can be assembled from 
 
 ## How the price is calculated
 
-Spaces are ignored; every other character is one unit.
+Spaces are ignored; every other character is one unit. The whole quote (prices, breakdown, the counts text for
+Telegram) comes from one pure function, `calculateQuote()` in `domain/quote.js`.
 
 ```
 base         = ceil( (letters × 15 + hearts × 25 − 30) / 2 + 30 + fountains )
@@ -39,7 +40,8 @@ pyrotechnics = ceil( (letters × 15 + hearts × 25 − 30) / 2 + 30 + (letters +
 
 fountains    = 16 USD if "Double fountains" is checked, otherwise 0
 total        = base or pyrotechnics + 5 USD if "Robinson club" is checked
-BYN          = USD × official NBRB rate (rounded up)
+BYN          = ceil( base or pyrotechnics × rate ) + round( 5 × rate if "Robinson club" is checked )
+               rate = official NBRB rate; no rate yet -> "BYN n/a"
 ```
 
 **Example — "Мама❤"** (4 letters + 1 heart, Robinson club on):
@@ -82,6 +84,9 @@ npm test
 Node's built-in test runner, no dependencies and no browser: the tests import the pure logic from `domain/`.
 Now covered: `domain/inscription.js` (letters, hearts, spaces, upper case) and `domain/letters-stock.js`
 (letters in stock / missing, extra copies of a letter), `lib/text.js` (plural forms, dates, track names), `domain/weather.js` (weather line for a date), `domain/quote.js` (prices for every option combination, no rate, the Telegram counts text, breakdown rows that add up to the totals).
+`tests/quote-formula.test.js` checks `calculateQuote()` against the formula above on 500 random inscriptions,
+option sets and rates (a fixed seed, so a failure can be repeated), and that a price never goes down when a letter,
+a heart or an option is added.
 
 ## Project structure
 
