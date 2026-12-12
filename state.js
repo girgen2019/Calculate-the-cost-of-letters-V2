@@ -25,10 +25,11 @@ export const store = createStore({
   rate: undefined, // official NBRB USD rate; undefined until it arrives
   rateDate: '',
   rateStatus: 'loading', // 'loading' | 'ok' | 'error'
+  forecast: null, // Open-Meteo daily forecast for the Robinson club
+  forecastStatus: 'loading', // 'loading' | 'ok' | 'error'
 });
 
 export const state = {
   quote: null,
-  forecast: null,
   breakdownOpen: null,
 };

@@ -184,7 +184,7 @@ export function openSendDialog() {
   }
   function refresh() {
     const problem = dateProblem();
-    const weather = dateInput.value && !problem ? weatherFor(state.forecast, dateInput.value) : '';
+    const weather = dateInput.value && !problem ? weatherFor(store.get().forecast, dateInput.value) : '';
     weatherLine.textContent =
       problem || weather || (dateInput.value ? 'No forecast for this date yet' : 'Pick the event date');
     weatherLine.classList.toggle('is-error', Boolean(problem));
@@ -244,7 +244,7 @@ export function openSendDialog() {
       fountains: doublePyro.checked,
       rate: store.get().rate || null,
       rateDate: store.get().rateDate,
-      weather: weatherFor(state.forecast, dateInput.value),
+      weather: weatherFor(store.get().forecast, dateInput.value),
       music: musicInput.value.trim(),
       website: honeypot.value,
     };

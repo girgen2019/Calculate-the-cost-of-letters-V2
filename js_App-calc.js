@@ -210,19 +210,25 @@ fetch(
     if (!res.ok) throw new Error('Open-Meteo status ' + res.status);
     return res.json();
   })
-  .then((data) => {
-    state.forecast = data.daily;
-    weatherDate.min = state.forecast.time[0];
-    weatherDate.max = state.forecast.time[state.forecast.time.length - 1];
-    weatherDate.value = state.forecast.time[0];
-    showWeather(weatherDate.value);
-  })
-  .catch(() => {
+  .then((data) => store.set({ forecast: data.daily, forecastStatus: 'ok' }))
+  .catch(() => store.set({ forecastStatus: 'error' }));
+
+// The weather chip follows the store: the date range comes from the forecast days
+function showForecast({ forecast, forecastStatus }) {
+  if (forecastStatus === 'loading') return; // "Loading…" from index.html
+  if (forecastStatus === 'error') {
     weatherDate.disabled = true;
     weatherWhen.hidden = true;
     weatherInfo.replaceChildren(el('span', 'chip__muted', 'Forecast unavailable'));
     fitUnderHeader();
-  });
+    return;
+  }
+  weatherDate.min = forecast.time[0];
+  weatherDate.max = forecast.time[forecast.time.length - 1];
+  weatherDate.value = forecast.time[0];
+  showWeather(weatherDate.value);
+}
+store.watch((s) => (s.forecastStatus === 'ok' ? s.forecast : s.forecastStatus), () => showForecast(store.get()));
 
 weatherDate.addEventListener('change', () => showWeather(weatherDate.value));
 weatherDate.addEventListener('click', () => {
@@ -237,7 +243,7 @@ function showWeather(date) {
   weatherDateFull.textContent = `${d}.${m}.${y}`;
   weatherDateShort.textContent = `${d}.${m}`;
 
-  const day = dayWeather(state.forecast, date);
+  const day = dayWeather(store.get().forecast, date);
   if (!day) {
     weatherInfo.replaceChildren(el('span', 'chip__muted', 'No forecast'));
     return;
