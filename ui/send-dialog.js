@@ -7,7 +7,7 @@ import {
   MAX_MUSIC_LENGTH,
   TIMING,
 } from '../config.js';
-import { input, defaultPlace, doublePyro, weatherDate, state, store } from '../state.js';
+import { input, defaultPlace, doublePyro, state, store } from '../state.js';
 import { el } from '../lib/dom.js';
 import { isoDate, trackName } from '../lib/text.js';
 import { postToRelay, fileType, readAsBase64 } from '../api/relay.js';
@@ -91,7 +91,7 @@ export function openSendDialog() {
   dateInput.min = isoDate(new Date());
   // Use the header weather date only if someone picked a future day there; the header shows today by
   // default, and pre-filling today would make it easy to send the wrong date. Otherwise the field stays empty.
-  const headerDate = weatherDate.value;
+  const headerDate = store.get().weatherDay;
   if (headerDate && headerDate > dateInput.min) dateInput.value = headerDate;
   const showDateText = () => {
     const [y, m, d] = dateInput.value.split('-');

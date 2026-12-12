@@ -225,12 +225,19 @@ function showForecast({ forecast, forecastStatus }) {
   }
   weatherDate.min = forecast.time[0];
   weatherDate.max = forecast.time[forecast.time.length - 1];
-  weatherDate.value = forecast.time[0];
-  showWeather(weatherDate.value);
+  // Keep the picked day if the forecast still has it, otherwise start from the first day
+  const { weatherDay } = store.get();
+  if (forecast.time.includes(weatherDay)) showWeather(weatherDay);
+  else store.set({ weatherDay: forecast.time[0] }); // drawn by the weatherDay watch below
 }
 store.watch((s) => (s.forecastStatus === 'ok' ? s.forecast : s.forecastStatus), () => showForecast(store.get()));
 
-weatherDate.addEventListener('change', () => showWeather(weatherDate.value));
+store.watch((s) => s.weatherDay, (day) => day && showWeather(day));
+
+// The calendar only writes the picked day to the store
+weatherDate.addEventListener('change', () => {
+  if (weatherDate.value) store.set({ weatherDay: weatherDate.value });
+});
 weatherDate.addEventListener('click', () => {
   try {
     weatherDate.showPicker();
@@ -239,6 +246,7 @@ weatherDate.addEventListener('click', () => {
 });
 
 function showWeather(date) {
+  weatherDate.value = date;
   const [y, m, d] = date.split('-');
   weatherDateFull.textContent = `${d}.${m}.${y}`;
   weatherDateShort.textContent = `${d}.${m}`;

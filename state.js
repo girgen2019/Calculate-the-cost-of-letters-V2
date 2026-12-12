@@ -27,6 +27,7 @@ export const store = createStore({
   rateStatus: 'loading', // 'loading' | 'ok' | 'error'
   forecast: null, // Open-Meteo daily forecast for the Robinson club
   forecastStatus: 'loading', // 'loading' | 'ok' | 'error'
+  weatherDay: '', // the day picked in the weather chip, YYYY-MM-DD
 });
 
 export const state = {
