@@ -1,4 +1,5 @@
 /** @format */
+import { createStore } from './lib/store.js';
 
 export const input = document.getElementById('input');
 export const clearButton = document.getElementById('inputClear');
@@ -19,9 +20,13 @@ export const rateChip = document.getElementById('rate');
 export const topbar = document.querySelector('.topbar');
 export const mainBlock = document.querySelector('.main');
 
-export const state = {
-  rate: undefined,
+// App data that the page reacts to: change it with store.set(), listen with store.watch()
+export const store = createStore({
+  rate: undefined, // official NBRB USD rate; undefined until it arrives
   rateDate: '',
+});
+
+export const state = {
   quote: null,
   forecast: null,
   breakdownOpen: null,

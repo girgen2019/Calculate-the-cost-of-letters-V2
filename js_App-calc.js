@@ -30,6 +30,7 @@ import {
   topbar,
   mainBlock,
   state,
+  store,
 } from './state.js';
 
 initModeSwitch();
@@ -129,7 +130,7 @@ function onInput() {
     text,
     robinson: defaultPlace.checked,
     fountains: doublePyro.checked,
-    rate: state.rate,
+    rate: store.get().rate,
   });
   state.quote = quote && { ...quote.prices, counts: quote.countsText };
   renderResult(quote);
@@ -145,7 +146,8 @@ clearButton.addEventListener('click', () => {
 
 input.addEventListener('input', onInput);
 heartClick.addEventListener('click', addHeart);
-onInput(); // first render: the empty-state hint
+// First render (the empty-state hint), then again whenever the rate changes
+store.watch((s) => s.rate, () => onInput());
 defaultPlaceFocus.addEventListener('fullscreenchange', () => {
   input.focus();
 });
@@ -166,16 +168,14 @@ function getAPI(response) {
     showRate([el('span', 'chip__muted', 'USD rate unavailable')]);
     return;
   }
-  state.rate = rate;
   const dateRateResult = response.Date.slice(0, 10).split('-').reverse().join('.');
-  state.rateDate = dateRateResult;
   showRate([
     el('span', 'chip__label', 'USD'),
-    el('b', 'chip__value', state.rate.toFixed(4)),
+    el('b', 'chip__value', rate.toFixed(4)),
     el('span', 'chip__unit', 'BYN'),
     el('span', 'chip__muted rate__date', dateRateResult),
   ]);
-  onInput();
+  store.set({ rate, rateDate: dateRateResult }); // the prices are counted again by store.watch
 }
 
 function showRate(parts) {

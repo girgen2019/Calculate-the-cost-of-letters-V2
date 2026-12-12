@@ -7,7 +7,7 @@ import {
   MAX_MUSIC_LENGTH,
   TIMING,
 } from '../config.js';
-import { input, defaultPlace, doublePyro, weatherDate, state } from '../state.js';
+import { input, defaultPlace, doublePyro, weatherDate, state, store } from '../state.js';
 import { el } from '../lib/dom.js';
 import { isoDate, trackName } from '../lib/text.js';
 import { postToRelay, fileType, readAsBase64 } from '../api/relay.js';
@@ -242,8 +242,8 @@ export function openSendDialog() {
       pyro: pyroInput.checked, // Telegram shows only the total that matches it
       robinson: defaultPlace.checked,
       fountains: doublePyro.checked,
-      rate: state.rate || null,
-      rateDate: state.rateDate,
+      rate: store.get().rate || null,
+      rateDate: store.get().rateDate,
       weather: weatherFor(state.forecast, dateInput.value),
       music: musicInput.value.trim(),
       website: honeypot.value,
