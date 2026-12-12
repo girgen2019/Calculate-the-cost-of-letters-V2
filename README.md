@@ -84,6 +84,8 @@ npm test
 Node's built-in test runner, no dependencies and no browser: the tests import the pure logic from `domain/`.
 Now covered: `domain/inscription.js` (letters, hearts, spaces, upper case) and `domain/letters-stock.js`
 (letters in stock / missing, extra copies of a letter), `lib/text.js` (plural forms, dates, track names), `domain/weather.js` (weather line for a date), `domain/quote.js` (prices for every option combination, no rate, the Telegram counts text, breakdown rows that add up to the totals).
+`lib/store.js` (set, subscribe, watch, a value counted inside a listener) and `tests/quote-store.test.js` (the quote in the
+store follows the text, the options and the rate, and is not counted again for other fields).
 `tests/quote-formula.test.js` checks `calculateQuote()` against the formula above on 500 random inscriptions,
 option sets and rates (a fixed seed, so a failure can be repeated), and that a price never goes down when a letter,
 a heart or an option is added.
@@ -106,6 +108,8 @@ ui/letters-dialog.js  the "Letters" dialog: which letters of a word are in stock
 ui/mode-switch.js     the Price | Letters switch
 ui/send-dialog.js     the "Send to Telegram" dialog: options, date, music, file, sending
 ui/upload-toast.js    background upload of a track or picture with a status toast
+lib/store.js          createStore(): app data with set / subscribe / watch
+state.js              the page elements and the app store with all its fields
 tests/                npm test
 scripts/              npm run bump: new file versions in index.html
 style-calc.css        styles and responsive breakpoints
@@ -119,11 +123,33 @@ GitHub Pages lets browsers cache files for 10 minutes, so every file is loaded w
 one place, the import map in `index.html`. **After changing the CSS or JS run `npm run bump`**: it writes a new
 version for every module, `style-calc.css` and the main script.
 
+## App data (store)
+
+All the app data is one object in `store` (`state.js`). The page works in two layers:
+
+- **events only write**: typing, the options, ❤ and ✕, the calendar, the NBRB and Open-Meteo answers call
+  `store.set({ ... })` with the changed fields;
+- **`store.watch` only shows**: the fields, the ✕ / ➤ buttons, the rate and weather chips, the result block.
+
+| Field | What it is | Written by |
+|---|---|---|
+| `text`, `robinson`, `fountains` | the inscription and both options | the input, the checkboxes, ❤, ✕, the send dialog |
+| `rate`, `rateDate`, `rateStatus` | NBRB rate; `loading` / `ok` / `error` | the NBRB request |
+| `forecast`, `forecastStatus` | Open-Meteo daily forecast; `loading` / `ok` / `error` | the Open-Meteo request |
+| `weatherDay` | the day picked in the weather chip, `YYYY-MM-DD` | the calendar |
+| `quote` | `calculateQuote()` for the text, options and rate | `keepQuoteCounted()` in `domain/quote.js` |
+| `breakdownOpen` | "Price breakdown" open or closed | the breakdown toggle |
+
+To add a field: give it a start value in `state.js`, change it with `store.set()`, and draw it with
+`store.watch((s) => s.field, draw)`, which runs at once and then on every change. A `store.set()` made inside a
+listener (like the quote) runs after the current round, so every listener sees the same data.
+
 ## Exchange rate handling
 
 - The rate and its date are read from the NBRB response **by field name** (`Cur_OfficialRate`, `Date`), so new
   fields in the API response do not break the label.
 - If the API is unavailable, the page says so and shows `BYN n/a` instead of `NaN`; USD prices still work.
-- If the rate arrives after the user has already typed, the prices are recalculated automatically.
+- If the rate arrives after the user has already typed, the prices are recalculated automatically
+  (the quote in the store follows the rate).
 
 Weather data by [Open-Meteo.com](https://open-meteo.com/) (CC BY 4.0).

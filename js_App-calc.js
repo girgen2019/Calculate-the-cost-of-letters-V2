@@ -6,7 +6,7 @@ import {
   NBRB_USD_RATE_URL,
   LAYOUT,
 } from './config.js';
-import { calculateQuote } from './domain/quote.js';
+import { keepQuoteCounted } from './domain/quote.js';
 import { HEART, isHeart } from './domain/inscription.js';
 import { el } from './lib/dom.js';
 import { dayWeather } from './domain/weather.js';
@@ -143,13 +143,7 @@ store.watch((s) => s.text, (text) => {
 });
 
 // The quote is counted again whenever the text, an option or the rate changes
-store.watch(
-  (s) => [s.text, s.robinson, s.fountains, s.rate].join('|'),
-  () => {
-    const { text, robinson, fountains, rate } = store.get();
-    store.set({ quote: calculateQuote({ text, robinson, fountains, rate }) });
-  }
-);
+keepQuoteCounted(store);
 // First render (the empty-state hint), then again for every new quote
 store.watch((s) => s.quote, renderResult);
 // The breakdown on the screen follows the store (its toggle event writes the same value back: no change)

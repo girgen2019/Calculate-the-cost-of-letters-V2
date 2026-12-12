@@ -47,3 +47,15 @@ export function calculateQuote({ text, robinson, fountains, rate }) {
     breakdown: breakdown(counts, fountainsPrice(fountains), venue, usdNo, usdYes),
   };
 }
+
+// Keeps store.quote counted from store.text, robinson, fountains and rate (now and after every change of them).
+// No page code here, so the whole chain "change in the store -> new quote" is checked in npm test.
+export function keepQuoteCounted(store) {
+  return store.watch(
+    (s) => [s.text, s.robinson, s.fountains, s.rate].join('|'),
+    () => {
+      const { text, robinson, fountains, rate } = store.get();
+      store.set({ quote: calculateQuote({ text, robinson, fountains, rate }) });
+    }
+  );
+}
