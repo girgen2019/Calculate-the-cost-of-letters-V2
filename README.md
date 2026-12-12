@@ -33,7 +33,8 @@ hearts) for events — and checks whether the inscription can be assembled from 
 
 ## How the price is calculated
 
-Spaces are ignored; every other character is one unit. The whole quote (prices, breakdown, the counts text for
+Spaces are ignored; every other character is one unit. **Hearts:** ❤ (the button) and ❤️ (typed on a phone)
+are the same heart. Any other emoji (😍, ♥, ❤️‍🔥) is one unit priced as a letter. The whole quote (prices, breakdown, the counts text for
 Telegram) comes from one pure function, `calculateQuote()` in `domain/quote.js`.
 
 ```
@@ -183,16 +184,16 @@ one place, the import map in `index.html`. Without `npm run bump` visitors may k
 npm test
 ```
 
-43 tests, no browser: they import the pure logic from `domain/` and `lib/`.
+49 tests, no browser: they import the pure logic from `domain/` and `lib/`.
 
 | Test file | Tests | What it checks |
 |---|---|---|
-| `tests/quote.test.js` | 9 | prices for every option combination, no rate, the Telegram counts text, breakdown rows that add up to the totals |
+| `tests/quote.test.js` | 11 | prices for every option combination, no rate, the Telegram counts text, breakdown rows that add up to the totals, ❤️ and emoji prices |
 | `tests/quote-formula.test.js` | 2 | `calculateQuote()` against the formula above on 500 random inscriptions, option sets and rates (a fixed seed, so a failure can be repeated); a price never goes down when a letter, a heart or an option is added |
 | `tests/quote-store.test.js` | 5 | the quote in the store follows the text, the options and the rate, and is not counted again for other fields |
 | `tests/store.test.js` | 6 | `set`, `subscribe`, `watch`, no call without a real change, a value counted inside a listener |
-| `tests/inscription.test.js` | 6 | letters, hearts, spaces, upper case |
-| `tests/letters-stock.test.js` | 7 | letters in stock / missing, extra copies of a letter |
+| `tests/inscription.test.js` | 9 | letters, hearts, spaces, upper case, a phone heart ❤️, emoji as one unit |
+| `tests/letters-stock.test.js` | 8 | letters in stock / missing, extra copies of a letter, ❤️ and emoji as one tile |
 | `tests/weather.test.js` | 5 | the weather line for a date from the Open-Meteo forecast |
 | `tests/text.test.js` | 3 | plural forms, dates, track names |
 

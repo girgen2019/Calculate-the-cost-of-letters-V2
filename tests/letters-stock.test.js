@@ -36,3 +36,8 @@ test('without a second argument the real stock from config.js is used', () => {
   assert.deepEqual(findLetters('Нёбо Б'), { found: ['н', 'б', 'о'], missing: ['ё', 'б'] });
   assert.equal(findLetters('е'.repeat(STOCK_LETTERS.filter((c) => c === 'е').length + 1)).missing.length, 1);
 });
+
+test('a phone heart ❤️ and an emoji are one missing tile each, with no invisible piece', () => {
+  assert.deepEqual(findLetters('ба❤️', stock), { found: ['б', 'а'], missing: ['❤'] });
+  assert.deepEqual(findLetters('в😍', stock), { found: ['в'], missing: ['😍'] });
+});

@@ -75,3 +75,20 @@ test('breakdown rows always add up to both totals', () => {
     }
   }
 });
+
+test('a heart typed on a phone (❤️) costs the same as the ❤ button', () => {
+  for (const [robinson, fountains] of [[true, false], [false, false], [false, true], [true, true]]) {
+    const button = calculateQuote({ text: 'Мама❤', robinson, fountains, rate: 3.0228 });
+    const phone = calculateQuote({ text: 'Мама❤️', robinson, fountains, rate: 3.0228 });
+    assert.deepEqual(phone.prices, button.prices);
+    assert.equal(phone.countsText, '4 буквы + 1 сердце');
+  }
+  assert.deepEqual(prices('Мама❤️', true, false, 3.0228), { usdNo: 63, usdYes: 103, bynNo: 191, bynYes: 312 });
+});
+
+test('an emoji other than ❤ is one unit priced as a letter', () => {
+  const quote = calculateQuote({ text: 'Мама😍', robinson: true, fountains: false, rate: 3.0228 });
+  assert.deepEqual(quote.counts, { letters: 5, hearts: 0, units: 5 });
+  assert.deepEqual(quote.prices, prices('Мамаа', true, false, 3.0228), 'the same as five letters');
+  assert.deepEqual(quote.prices, { usdNo: 58, usdYes: 98, bynNo: 176, bynYes: 297 });
+});
