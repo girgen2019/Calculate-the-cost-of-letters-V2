@@ -1,0 +1,54 @@
+/** @format */
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { createStore } from '../lib/store.js';
+
+test('get returns the initial data, set merges the changed fields', () => {
+  const initial = { rate: undefined, text: '' };
+  const store = createStore(initial);
+  assert.deepEqual(store.get(), { rate: undefined, text: '' });
+  store.set({ rate: 3.02 });
+  assert.deepEqual(store.get(), { rate: 3.02, text: '' });
+  assert.deepEqual(initial, { rate: undefined, text: '' }, 'the initial object is not changed');
+});
+
+test('subscribers get the new and the previous data', () => {
+  const store = createStore({ rate: undefined, text: '' });
+  const calls = [];
+  store.subscribe((state, previous) => calls.push([state.text, previous.text]));
+  store.set({ text: 'Мама' });
+  store.set({ text: 'Мама❤' });
+  assert.deepEqual(calls, [['Мама', ''], ['Мама❤', 'Мама']]);
+});
+
+test('no call when the value did not change', () => {
+  const store = createStore({ robinson: true });
+  let calls = 0;
+  store.subscribe(() => calls++);
+  store.set({ robinson: true });
+  store.set({});
+  assert.equal(calls, 0);
+  store.set({ robinson: false });
+  assert.equal(calls, 1);
+});
+
+test('unsubscribe stops the calls', () => {
+  const store = createStore({ text: '' });
+  let calls = 0;
+  const stop = store.subscribe(() => calls++);
+  store.set({ text: 'А' });
+  stop();
+  store.set({ text: 'Б' });
+  assert.equal(calls, 1);
+});
+
+test('watch runs at once, then only when the selected value changes', () => {
+  const store = createStore({ rate: undefined, text: '' });
+  const rates = [];
+  store.watch((s) => s.rate, (rate) => rates.push(rate));
+  store.set({ text: 'Мама' });
+  store.set({ rate: 3.02 });
+  store.set({ rate: 3.02 });
+  store.set({ rate: 3.05, text: '' });
+  assert.deepEqual(rates, [undefined, 3.02, 3.05]);
+});
