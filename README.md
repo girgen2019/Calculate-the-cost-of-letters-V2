@@ -27,6 +27,8 @@ hearts) for events — and checks whether the inscription can be assembled from 
 - **Price / Letters switch:** "Price" is the calculator; "Letters" opens the letters check — a dialog in the calculator style: type a word and see which letters can be taken from
   the physical set in stock and which ones are missing, shown as letter tiles with counters. It opens and closes
   with a fade/scale animation; close with ✕, Esc or a click outside, and the switch slides back to "Price".
+- **Send to Telegram (➤):** the inscription, the price, the event date, music and an MP3 or a picture go to the
+  team as a personal Telegram message — see [Sending a request to Telegram](#sending-a-request-to-telegram).
 - Fullscreen video background and responsive layout (5 breakpoints, down to 399 px).
 
 ## How the price is calculated
@@ -56,6 +58,74 @@ BYN          = ceil( base or pyrotechnics × rate ) + round( 5 × rate if "Robin
 The stock is a fixed set of physical letters (for example `е` × 5, `н` × 3, `я` × 3, `б` × 1).
 The checker takes letters from the set one by one, so a word that needs more copies of a letter than are
 available shows the extra ones as **NOT Found**.
+
+## Sending a request to Telegram
+
+The **➤** button appears as soon as there is an inscription. It opens the **Send to Telegram** dialog, and the
+request arrives as a personal message from the bot to everyone in the relay's recipient list.
+
+```
+Calculator ➤ → api/relay.js → Google Apps Script (telegram-relay/Code.gs) → Telegram bot → personal messages
+```
+
+**In the dialog**
+
+- **Event date** — typed as `DD.MM.YYYY` or picked in the calendar. A past or impossible date is refused. If a
+  future day is picked in the weather chip, it is filled in; today is never filled in, so the wrong date is not sent
+  by accident.
+- **Weather** for that day is shown under the date (the same 16-day forecast as in the header).
+- **Double fountains** and **With pyrotechnics** switches; the total updates at once. The fountains switch is the
+  same option as on the page, so the page prices change too.
+- **Music** — a track name or a link (optional, up to 200 characters).
+- **File** — an MP3 or other audio (up to 20 MB) or a picture (up to 10 MB): drop it or click to choose, with a
+  preview. An audio file name such as `Shaman - Ты Моя_ef6b968a-….mp3` fills the Music field as `Shaman - Ты Моя`.
+
+**What the recipients get**
+
+```
+🔥 Заявка на шоу
+📅 Дата мероприятия: 15.06.2027
+✍️ Надпись: Мама❤ (4 буквы + 1 сердце)
+🎆 Double fountains: нет
+🏝 Robinson club: да
+💥 Пиротехника: нет
+💰 Итого без пиротехники: 63 USD / 191 BYN
+🎵 Музыка: не указана
+💱 Курс НБРБ на 12.12.2026: 3.0228
+🌦 Погода: 🌨️ Snow, -5…-2°C, wind 18 km/h
+```
+
+Only one total is sent: with pyrotechnics if that switch was on, otherwise without. Without a rate the BYN part
+and the rate line are left out.
+
+**Files and a weak connection**
+
+- The text message is sent first and the dialog closes. The file is uploaded in the background with a status toast,
+  so a big track does not hold the dialog.
+- When the file arrives, the relay replaces the text message with the file and the same text as its caption:
+  each recipient gets one message.
+- A failed upload is retried automatically: 4 attempts, after 2, 5 and 10 seconds, waiting while the device is
+  offline or the tab is hidden. If it still fails, the toast stays with a **Retry** button.
+
+**Limits and errors**
+
+| Situation | What the user sees |
+|---|---|
+| No connection | `❌ Not sent: no connection`; the dialog stays open, nothing is lost |
+| The relay refused the request | `❌ Not sent:` and the reason (for example `Event date is in the past`) |
+| Sent again within 30 s on the same device | `Please wait N s before sending again` |
+| More than 40 requests per hour in total | `❌ Not sent: Too many requests, try again later` (protects the chat from spam; a send with a file counts as 2) |
+
+A hidden field catches simple bots. The relay checks every request again (inscription, date, prices, lengths, file
+type and size), so a broken or changed page cannot send an empty inscription, a past date or an oversized file.
+
+**Setup and updates**
+
+- Setting up the bot and the script, step by step: [`telegram-relay/README.md`](telegram-relay/README.md).
+- The page uses the web app URL from `TELEGRAM_RELAY_URL` in `config.js`. Leave it empty and the ➤ button is hidden.
+- After changing `telegram-relay/Code.gs`, paste it into the Apps Script project and publish it:
+  **Deploy → Manage deployments → Edit → Version: New version → Deploy**. The URL stays the same. Open the URL
+  in a browser to check which code is live: it answers `{"ok":true,…,"version":10}` (`RELAY_VERSION` in `Code.gs`).
 
 ## Tech stack
 
