@@ -121,13 +121,6 @@ function addHeart() {
   input.focus();
 }
 
-function onInput() {
-  const { text, robinson, fountains } = store.get();
-  clearButton.hidden = !text;
-  // ➤ only when the Telegram relay is configured and there is something to send
-  sendButton.hidden = !TELEGRAM_RELAY_URL || !text.trim();
-}
-
 sendButton.addEventListener('click', openSendDialog);
 
 clearButton.addEventListener('click', () => {
@@ -136,6 +129,7 @@ clearButton.addEventListener('click', () => {
 });
 
 input.addEventListener('input', () => store.set({ text: input.value }));
+heartClick.addEventListener('click', addHeart);
 
 // The fields show what is in the store (the heart button, the clear button and the send dialog change it there)
 store.watch((s) => s.text, (text) => {
@@ -143,8 +137,12 @@ store.watch((s) => s.text, (text) => {
 });
 store.watch((s) => s.robinson, (on) => (defaultPlace.checked = on));
 store.watch((s) => s.fountains, (on) => (doublePyro.checked = on));
-heartClick.addEventListener('click', addHeart);
-store.watch((s) => s.text, () => onInput());
+
+// ✕ when there is any text; ➤ only when the Telegram relay is configured and there is something to send
+store.watch((s) => s.text, (text) => {
+  clearButton.hidden = !text;
+  sendButton.hidden = !TELEGRAM_RELAY_URL || !text.trim();
+});
 
 // The quote is counted again whenever the text, an option or the rate changes
 store.watch(
