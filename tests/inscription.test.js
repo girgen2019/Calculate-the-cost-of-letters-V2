@@ -40,3 +40,22 @@ test('letters + hearts always equal units', () => {
     assert.equal(chars.length, units, text);
   }
 });
+
+test('a heart typed on a phone (❤️ = ❤ + an invisible mark) is one heart, not a heart and a letter', () => {
+  assert.deepEqual(parseInscription('Мама❤️'), { chars: ['м', 'а', 'м', 'а', '❤'], letters: 4, hearts: 1, units: 5 });
+  assert.deepEqual(parseInscription('❤️❤❤︎'), { chars: ['❤', '❤', '❤'], letters: 0, hearts: 3, units: 3 });
+  assert.deepEqual(parseInscription('Мама❤️'), parseInscription('Мама❤'));
+});
+
+test('any other emoji is one unit priced as a letter, never split into pieces', () => {
+  assert.deepEqual(parseInscription('Мама😍'), { chars: ['м', 'а', 'м', 'а', '😍'], letters: 5, hearts: 0, units: 5 });
+  assert.deepEqual(parseInscription('👍🏽'), { chars: ['👍🏽'], letters: 1, hearts: 0, units: 1 });
+  assert.deepEqual(parseInscription('❤️‍🔥'), { chars: ['❤‍🔥'], letters: 1, hearts: 0, units: 1 }, 'a heart on fire is not ❤');
+  assert.deepEqual(parseInscription('🔥 ♥'), { chars: ['🔥', '♥'], letters: 2, hearts: 0, units: 2 });
+});
+
+test('no invisible piece is left as a unit of its own', () => {
+  for (const text of ['\uFE0F', ' \uFE0F ', '\uFE0E']) {
+    assert.deepEqual(parseInscription(text), { chars: [], letters: 0, hearts: 0, units: 0 }, JSON.stringify(text));
+  }
+});
