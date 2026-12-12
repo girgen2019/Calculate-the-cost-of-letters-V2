@@ -129,21 +129,36 @@ type and size), so a broken or changed page cannot send an empty inscription, a 
 
 ## Tech stack
 
-`HTML5` `CSS3` (Flexbox, media queries) `JavaScript (ES6, no frameworks)` `Fetch API`
-`REST API (NBRB, Open-Meteo)` `GitHub Pages`
+- **Page:** `HTML5`, `CSS3` (Flexbox, media queries), `JavaScript` ES modules without frameworks or a build step;
+  an **import map** in `index.html` keeps the file versions.
+- **Data:** `Fetch API`; REST APIs of the **NBRB** (exchange rate) and **Open-Meteo** (weather).
+- **App state:** a small store of its own (`lib/store.js`, about 50 lines) with `set` / `subscribe` / `watch`.
+- **Telegram:** a **Google Apps Script** web app as the relay, so the bot token never reaches the page.
+- **Tests:** the built-in **Node.js test runner** (`node --test`), no dependencies.
+- **Hosting:** **GitHub Pages**.
 
 ## Run locally
 
-No build step is needed:
+No build step and no dependencies. **Node.js 21 or newer** is needed only for the tests and `npm run bump`
+(the test command uses a `**` file pattern).
 
 ```bash
 git clone https://github.com/girgen2019/Calculate-the-cost-of-letters-V2.git
 cd Calculate-the-cost-of-letters-V2
+npx serve            # or "Open with Live Server" in VS Code
 ```
 
-The script is an ES module, so open the page through any local server, not by double-clicking `index.html`
-(browsers block modules on `file://`): for example `npx serve` or **Open with Live Server** in VS Code.
+Open the page through a local server, not by double-clicking `index.html`: browsers block ES modules on `file://`.
 An internet connection is needed for the exchange rate, the weather forecast and Google Fonts.
+
+| Command | What it does |
+|---|---|
+| `npm test` | runs all the tests (well under a second) |
+| `npm run bump` | writes new file versions into `index.html`; **run it after every change of the CSS or JS** |
+
+GitHub Pages lets browsers cache files for 10 minutes, so every file is loaded with a version query
+(`config.js?v=202612091702`). The modules import each other by plain paths (`../config.js`); the versions live in
+one place, the import map in `index.html`. Without `npm run bump` visitors may keep the old files.
 
 ## Tests
 
@@ -151,47 +166,55 @@ An internet connection is needed for the exchange rate, the weather forecast and
 npm test
 ```
 
-Node's built-in test runner, no dependencies and no browser: the tests import the pure logic from `domain/`.
-Now covered: `domain/inscription.js` (letters, hearts, spaces, upper case) and `domain/letters-stock.js`
-(letters in stock / missing, extra copies of a letter), `lib/text.js` (plural forms, dates, track names), `domain/weather.js` (weather line for a date), `domain/quote.js` (prices for every option combination, no rate, the Telegram counts text, breakdown rows that add up to the totals).
-`lib/store.js` (set, subscribe, watch, a value counted inside a listener) and `tests/quote-store.test.js` (the quote in the
-store follows the text, the options and the rate, and is not counted again for other fields).
-`tests/quote-formula.test.js` checks `calculateQuote()` against the formula above on 500 random inscriptions,
-option sets and rates (a fixed seed, so a failure can be repeated), and that a price never goes down when a letter,
-a heart or an option is added.
+43 tests, no browser: they import the pure logic from `domain/` and `lib/`.
+
+| Test file | Tests | What it checks |
+|---|---|---|
+| `tests/quote.test.js` | 9 | prices for every option combination, no rate, the Telegram counts text, breakdown rows that add up to the totals |
+| `tests/quote-formula.test.js` | 2 | `calculateQuote()` against the formula above on 500 random inscriptions, option sets and rates (a fixed seed, so a failure can be repeated); a price never goes down when a letter, a heart or an option is added |
+| `tests/quote-store.test.js` | 5 | the quote in the store follows the text, the options and the rate, and is not counted again for other fields |
+| `tests/store.test.js` | 6 | `set`, `subscribe`, `watch`, no call without a real change, a value counted inside a listener |
+| `tests/inscription.test.js` | 6 | letters, hearts, spaces, upper case |
+| `tests/letters-stock.test.js` | 7 | letters in stock / missing, extra copies of a letter |
+| `tests/weather.test.js` | 5 | the weather line for a date from the Open-Meteo forecast |
+| `tests/text.test.js` | 3 | plural forms, dates, track names |
 
 ## Project structure
 
 ```
-index.html            page layout: input, options, result block, video background
-js_App-calc.js        page logic: result, options, NBRB rate and Open-Meteo weather; imports the modules below
-config.js             prices, limits, addresses, layout sizes and timings in one place
-domain/pricing.js     the price formula (pure, no page code)
-domain/quote.js       calculateQuote(): the whole quote for an inscription and options (pure)
-domain/inscription.js text -> characters, letters, hearts (pure, no page code)
-domain/letters-stock.js which letters of a word are in stock and which are missing (pure)
-domain/weather.js     weather line for a date from the Open-Meteo forecast (pure)
-lib/dom.js            el(): creates a page element with a class and text
-lib/text.js           ruPlural, isoDate, trackName: small text helpers (pure)
-api/relay.js          requests to the Telegram relay (Google Apps Script), file type and base64
-ui/letters-dialog.js  the "Letters" dialog: which letters of a word are in stock
-ui/mode-switch.js     the Price | Letters switch
-ui/send-dialog.js     the "Send to Telegram" dialog: options, date, music, file, sending
-ui/upload-toast.js    background upload of a track or picture with a status toast
-lib/store.js          createStore(): app data with set / subscribe / watch
-state.js              the page elements and the app store with all its fields
-tests/                npm test
-scripts/              npm run bump: new file versions in index.html
-style-calc.css        styles and responsive breakpoints
-telegram-relay/       Google Apps Script that sends requests to Telegram
-assets/               background video (webm + mp4), icons, favicon
-docs/screenshot.png   screenshot for this README
-```
+index.html              page layout: input, options, result block, video background; the import map
+js_App-calc.js          the main script: connects the fields, the result, the rate and the weather to the store
+state.js                the page elements and the app store with all its fields
+config.js               prices, letters in stock, limits, addresses, layout sizes and timings in one place
 
-GitHub Pages lets browsers cache files for 10 minutes, so every file is loaded with a version query
-(`config.js?v=202612091702`). The modules import each other by plain paths (`../config.js`); the versions live in
-one place, the import map in `index.html`. **After changing the CSS or JS run `npm run bump`**: it writes a new
-version for every module, `style-calc.css` and the main script.
+domain/                 pure logic, no page code (covered by the tests)
+  pricing.js            the price formula
+  quote.js              calculateQuote(): the whole quote; keepQuoteCounted(): the quote in the store
+  inscription.js        text -> characters, letters, hearts
+  letters-stock.js      which letters of a word are in stock and which are missing
+  weather.js            weather line for a date from the Open-Meteo forecast
+
+lib/                    small helpers
+  store.js              createStore(): app data with set / subscribe / watch
+  dom.js                el(): creates a page element with a class and text
+  text.js               ruPlural, isoDate, trackName
+
+api/
+  relay.js              requests to the Telegram relay, file type and base64
+
+ui/                     parts of the page
+  send-dialog.js        the "Send to Telegram" dialog: options, date, music, file, sending
+  upload-toast.js       background upload of a track or picture with a status toast and retries
+  letters-dialog.js     the "Letters" dialog: which letters of a word are in stock
+  mode-switch.js        the Price | Letters switch
+
+telegram-relay/         Google Apps Script that sends the requests to Telegram, with its setup guide
+tests/                  npm test
+scripts/                npm run bump
+style-calc.css          styles and responsive breakpoints
+assets/                 background video (webm + mp4), icons, favicon
+docs/screenshot.png     screenshot for this README
+```
 
 ## App data (store)
 
