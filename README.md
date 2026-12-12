@@ -53,6 +53,23 @@ BYN          = ceil( base or pyrotechnics × rate ) + round( 5 × rate if "Robin
 | Without pyrotechnics | (60 + 25 − 30) / 2 + 30 = 57.5 → 58, + 5 | **63 USD** |
 | With pyrotechnics | 57.5 + 5 × 8 = 97.5 → 98, + 5 | **103 USD** |
 
+## Changing prices and letters
+
+Everything the owner may want to change is in **`config.js`**; the code reads it from there.
+
+| What | Where in `config.js` |
+|---|---|
+| Letter, heart, pyrotechnics, Double fountains, Robinson club prices; the discount threshold | `PRICE` |
+| The physical letters in stock (one entry per letter, repeat a letter for every copy) | `STOCK_LETTERS` |
+| Time between two sends, file size limits, music length, upload retries | `SEND_COOLDOWN_MS`, `MAX_AUDIO_MB`, `MAX_IMAGE_MB`, `MAX_MUSIC_LENGTH`, `UPLOAD_*` |
+| The Telegram relay address | `TELEGRAM_RELAY_URL` |
+| Venue coordinates and forecast length | `ROBINSON_CLUB`, `FORECAST_DAYS` |
+
+After changing a price, also update the formula and the example above and the expected numbers in
+`tests/quote.test.js` and `tests/quote-formula.test.js`: the tests keep the formula written separately on purpose,
+so `npm test` fails until they are updated. The relay has its own copy of the limits (`MAX_AUDIO_MB`, `MAX_IMAGE_MB`,
+`MAX_MUSIC_LENGTH` at the top of `telegram-relay/Code.gs`): change both and publish a new relay version.
+
 ## Checking letters
 
 The stock is a fixed set of physical letters (for example `е` × 5, `н` × 3, `я` × 3, `б` × 1).
@@ -179,6 +196,17 @@ npm test
 | `tests/weather.test.js` | 5 | the weather line for a date from the Open-Meteo forecast |
 | `tests/text.test.js` | 3 | plural forms, dates, track names |
 
+## Making changes
+
+1. Change the code (prices and limits: `config.js`, see above).
+2. `npm test` — all tests pass.
+3. `npm run bump` — new file versions in `index.html`.
+4. Check the page through a local server: prices with and without the options, the rate and the weather chips,
+   the send dialog. To try sending without real Telegram messages, block `script.google.com` in the browser
+   DevTools (**Network → Block request URL**): the dialog shows `❌ Not sent: no connection` and keeps everything.
+5. Commit one logical step at a time with a clear message, then push to `master`. GitHub Pages publishes the site in
+   about a minute; reload the live demo to check it.
+
 ## Project structure
 
 ```
@@ -216,6 +244,27 @@ assets/                 background video (webm + mp4), icons, favicon
 docs/screenshot.png     screenshot for this README
 ```
 
+## How the app works
+
+```
+ typing, options, ❤ ✕, calendar       NBRB API            Open-Meteo API
+               │                         │                       │
+               └──────────── store.set({ ... }) ─────────────────┘
+                                         ▼
+      store (state.js): text · robinson · fountains · rate · forecast · weatherDay · breakdownOpen
+                        quote = calculateQuote(text, options, rate)   ← keepQuoteCounted()
+                                         │
+                                   store.watch
+                                         ▼
+      fields · ✕ / ➤ buttons · rate chip · weather chip · price cards · breakdown · letter tiles
+                                         │
+                                         ➤
+                                         ▼
+      send dialog → api/relay.js → Google Apps Script → Telegram bot → personal messages
+```
+
+The price formula lives only in `domain/` (no page code, covered by the tests); the page only shows its result.
+
 ## App data (store)
 
 All the app data is one object in `store` (`state.js`). The page works in two layers:
@@ -244,5 +293,19 @@ listener (like the quote) runs after the current round, so every listener sees t
 - If the API is unavailable, the page says so and shows `BYN n/a` instead of `NaN`; USD prices still work.
 - If the rate arrives after the user has already typed, the prices are recalculated automatically
   (the quote in the store follows the rate).
+
+## Known limitations
+
+- **Weather** is available only for today and the next 15 days. For a later event date the dialog says
+  `No forecast for this date yet` and the request is sent without the weather line. The forecast is always for the
+  Robinson Club coordinates, also when the "Robinson club" option is off.
+- **The rate** is loaded once, when the page opens: a page left open overnight keeps the previous day's rate until
+  it is reloaded.
+- **The 30-second pause** between sends is kept in the browser (`localStorage`), so it works per device; the
+  relay's limit of 40 requests per hour is shared by everyone.
+- **The relay** runs the version that was last published in Apps Script, not the one in this repository: after
+  changing `Code.gs`, publish a new version (see [Setup and updates](#sending-a-request-to-telegram)).
+- **The letters in stock** are a fixed list in `config.js`; it does not know which letters are already booked
+  for another event.
 
 Weather data by [Open-Meteo.com](https://open-meteo.com/) (CC BY 4.0).
