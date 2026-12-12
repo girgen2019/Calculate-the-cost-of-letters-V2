@@ -24,6 +24,7 @@ export const mainBlock = document.querySelector('.main');
 export const store = createStore({
   rate: undefined, // official NBRB USD rate; undefined until it arrives
   rateDate: '',
+  rateStatus: 'loading', // 'loading' | 'ok' | 'error'
 });
 
 export const state = {

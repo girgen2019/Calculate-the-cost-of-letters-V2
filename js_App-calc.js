@@ -160,26 +160,32 @@ fetch(NBRB_USD_RATE_URL)
     return rates.json();
   })
   .then((rates) => getAPI(rates))
-  .catch(() => showRate([el('span', 'chip__muted', 'USD rate unavailable')]));
+  .catch(() => store.set({ rateStatus: 'error' }));
 
 function getAPI(response) {
   const rate = response.Cur_OfficialRate;
   if (typeof rate !== 'number' || typeof response.Date !== 'string') {
-    showRate([el('span', 'chip__muted', 'USD rate unavailable')]);
+    store.set({ rateStatus: 'error' });
     return;
   }
-  const dateRateResult = response.Date.slice(0, 10).split('-').reverse().join('.');
-  showRate([
+  const rateDate = response.Date.slice(0, 10).split('-').reverse().join('.');
+  // One change: the rate chip and the prices are drawn again by their store.watch
+  store.set({ rate, rateDate, rateStatus: 'ok' });
+}
+
+function rateParts({ rate, rateDate, rateStatus }) {
+  if (rateStatus === 'loading') return ['Loading rate…'];
+  if (rateStatus === 'error') return [el('span', 'chip__muted', 'USD rate unavailable')];
+  return [
     el('span', 'chip__label', 'USD'),
     el('b', 'chip__value', rate.toFixed(4)),
     el('span', 'chip__unit', 'BYN'),
-    el('span', 'chip__muted rate__date', dateRateResult),
-  ]);
-  store.set({ rate, rateDate: dateRateResult }); // the prices are counted again by store.watch
+    el('span', 'chip__muted rate__date', rateDate),
+  ];
 }
 
-function showRate(parts) {
-  rateChip.replaceChildren(...parts);
+function showRate() {
+  rateChip.replaceChildren(...rateParts(store.get()));
   fitUnderHeader();
 }
 
@@ -188,7 +194,8 @@ function fitUnderHeader() {
   fitResult();
 }
 window.addEventListener('resize', fitUnderHeader);
-fitUnderHeader();
+// The rate chip follows the store (this first call also fits the page under the header)
+store.watch((s) => [s.rateStatus, s.rate, s.rateDate].join('|'), showRate);
 
 // =====WEATHER (location and codes are in config.js)
 
