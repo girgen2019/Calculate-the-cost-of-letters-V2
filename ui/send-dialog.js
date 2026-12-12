@@ -7,17 +7,23 @@ import {
   MAX_MUSIC_LENGTH,
   TIMING,
 } from '../config.js';
-import { input, state, store } from '../state.js';
+import { input, store } from '../state.js';
 import { el } from '../lib/dom.js';
 import { isoDate, trackName } from '../lib/text.js';
 import { postToRelay, fileType, readAsBase64 } from '../api/relay.js';
 import { weatherFor } from '../domain/weather.js';
 import { uploadInBackground } from './upload-toast.js';
 
+// What the dialog sends: the prices the cards show and the counts text for Telegram
+function quoteForSend() {
+  const quote = store.get().quote;
+  return quote && { ...quote.prices, counts: quote.countsText };
+}
+
 export function openSendDialog() {
   const inscription = store.get().text.trim();
-  if (!inscription || !state.quote || document.querySelector('.letters-overlay')) return;
-  let quote = { ...state.quote };
+  if (!inscription || !store.get().quote || document.querySelector('.letters-overlay')) return;
+  let quote = quoteForSend();
 
   const overlay = el('div', 'letters-overlay');
   const modal = el('div', 'letters-modal send-modal');
@@ -47,7 +53,7 @@ export function openSendDialog() {
   const fountains = toggle('Double fountains', store.get().fountains);
   fountains.box.addEventListener('change', () => {
     store.set({ fountains: fountains.box.checked }); // the page checkbox and the prices follow the store
-    quote = { ...state.quote };
+    quote = quoteForSend();
     showTotal();
   });
   const pyroToggle = toggle('With pyrotechnics', false);

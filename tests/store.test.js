@@ -52,3 +52,19 @@ test('watch runs at once, then only when the selected value changes', () => {
   store.set({ rate: 3.05, text: '' });
   assert.deepEqual(rates, [undefined, 3.02, 3.05]);
 });
+
+test('a value counted in a listener: every listener sees it once, after the change it came from', () => {
+  const store = createStore({ text: '', length: 0 });
+  store.watch((s) => s.text, (text) => store.set({ length: text.length }));
+  const seen = [];
+  store.watch((s) => s.text, (text) => seen.push(['text', text, store.get().length]));
+  store.watch((s) => s.length, (length) => seen.push(['length', length]));
+  store.set({ text: 'Мама' });
+  assert.deepEqual(seen, [
+    ['text', '', 0],
+    ['length', 0],
+    ['text', 'Мама', 4],
+    ['length', 4],
+  ]);
+  assert.deepEqual(store.get(), { text: 'Мама', length: 4 });
+});

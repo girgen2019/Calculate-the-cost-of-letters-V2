@@ -126,14 +126,6 @@ function onInput() {
   clearButton.hidden = !text;
   // ➤ only when the Telegram relay is configured and there is something to send
   sendButton.hidden = !TELEGRAM_RELAY_URL || !text.trim();
-  const quote = calculateQuote({
-    text,
-    robinson,
-    fountains,
-    rate: store.get().rate,
-  });
-  state.quote = quote && { ...quote.prices, counts: quote.countsText };
-  renderResult(quote);
 }
 
 sendButton.addEventListener('click', openSendDialog);
@@ -152,8 +144,18 @@ store.watch((s) => s.text, (text) => {
 store.watch((s) => s.robinson, (on) => (defaultPlace.checked = on));
 store.watch((s) => s.fountains, (on) => (doublePyro.checked = on));
 heartClick.addEventListener('click', addHeart);
-// First render (the empty-state hint), then again whenever the text, an option or the rate changes
-store.watch((s) => [s.text, s.robinson, s.fountains, s.rate].join('|'), () => onInput());
+store.watch((s) => s.text, () => onInput());
+
+// The quote is counted again whenever the text, an option or the rate changes
+store.watch(
+  (s) => [s.text, s.robinson, s.fountains, s.rate].join('|'),
+  () => {
+    const { text, robinson, fountains, rate } = store.get();
+    store.set({ quote: calculateQuote({ text, robinson, fountains, rate }) });
+  }
+);
+// First render (the empty-state hint), then again for every new quote
+store.watch((s) => s.quote, renderResult);
 defaultPlaceFocus.addEventListener('fullscreenchange', () => {
   input.focus();
 });
