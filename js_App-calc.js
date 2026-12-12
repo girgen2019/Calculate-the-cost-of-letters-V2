@@ -35,8 +35,9 @@ import {
 
 initModeSwitch();
 
+// The fields only write to the store; the page reacts in the store.watch calls below
 function onOptionChange(e) {
-  onInput();
+  store.set({ robinson: defaultPlace.checked, fountains: doublePyro.checked });
   if (e.isTrusted) input.focus();
 }
 doublePyro.addEventListener('change', onOptionChange);
@@ -116,20 +117,19 @@ function fitResult() {
 window.addEventListener('resize', fitResult);
 
 function addHeart() {
-  input.value += HEART;
+  store.set({ text: store.get().text + HEART });
   input.focus();
-  onInput();
 }
 
 function onInput() {
-  const text = input.value;
+  const { text, robinson, fountains } = store.get();
   clearButton.hidden = !text;
   // ➤ only when the Telegram relay is configured and there is something to send
   sendButton.hidden = !TELEGRAM_RELAY_URL || !text.trim();
   const quote = calculateQuote({
     text,
-    robinson: defaultPlace.checked,
-    fountains: doublePyro.checked,
+    robinson,
+    fountains,
     rate: store.get().rate,
   });
   state.quote = quote && { ...quote.prices, counts: quote.countsText };
@@ -139,15 +139,21 @@ function onInput() {
 sendButton.addEventListener('click', openSendDialog);
 
 clearButton.addEventListener('click', () => {
-  input.value = '';
-  onInput();
+  store.set({ text: '' });
   input.focus();
 });
 
-input.addEventListener('input', onInput);
+input.addEventListener('input', () => store.set({ text: input.value }));
+
+// The fields show what is in the store (the heart button, the clear button and the send dialog change it there)
+store.watch((s) => s.text, (text) => {
+  if (input.value !== text) input.value = text;
+});
+store.watch((s) => s.robinson, (on) => (defaultPlace.checked = on));
+store.watch((s) => s.fountains, (on) => (doublePyro.checked = on));
 heartClick.addEventListener('click', addHeart);
-// First render (the empty-state hint), then again whenever the rate changes
-store.watch((s) => s.rate, () => onInput());
+// First render (the empty-state hint), then again whenever the text, an option or the rate changes
+store.watch((s) => [s.text, s.robinson, s.fountains, s.rate].join('|'), () => onInput());
 defaultPlaceFocus.addEventListener('fullscreenchange', () => {
   input.focus();
 });

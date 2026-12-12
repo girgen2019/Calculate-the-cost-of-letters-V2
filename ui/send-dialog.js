@@ -7,7 +7,7 @@ import {
   MAX_MUSIC_LENGTH,
   TIMING,
 } from '../config.js';
-import { input, defaultPlace, doublePyro, state, store } from '../state.js';
+import { input, state, store } from '../state.js';
 import { el } from '../lib/dom.js';
 import { isoDate, trackName } from '../lib/text.js';
 import { postToRelay, fileType, readAsBase64 } from '../api/relay.js';
@@ -15,7 +15,7 @@ import { weatherFor } from '../domain/weather.js';
 import { uploadInBackground } from './upload-toast.js';
 
 export function openSendDialog() {
-  const inscription = input.value.trim();
+  const inscription = store.get().text.trim();
   if (!inscription || !state.quote || document.querySelector('.letters-overlay')) return;
   let quote = { ...state.quote };
 
@@ -34,7 +34,7 @@ export function openSendDialog() {
   header.append(title, closeBtn);
 
   const summary = el('div', 'send-summary');
-  const options = el('div', 'send-prices', `Robinson club: ${defaultPlace.checked ? 'yes' : 'no'}`);
+  const options = el('div', 'send-prices', `Robinson club: ${store.get().robinson ? 'yes' : 'no'}`);
   function toggle(text, checked) {
     const label = el('label', 'toggle');
     const box = el('input', 'toggle__input');
@@ -44,12 +44,9 @@ export function openSendDialog() {
     label.append(box, el('span', 'toggle__track'), el('span', 'toggle__text', text));
     return { label, box };
   }
-  const fountains = toggle('Double fountains', doublePyro.checked);
+  const fountains = toggle('Double fountains', store.get().fountains);
   fountains.box.addEventListener('change', () => {
-    if (doublePyro.checked !== fountains.box.checked) {
-      doublePyro.checked = fountains.box.checked;
-      doublePyro.dispatchEvent(new Event('change'));
-    }
+    store.set({ fountains: fountains.box.checked }); // the page checkbox and the prices follow the store
     quote = { ...state.quote };
     showTotal();
   });
@@ -240,8 +237,8 @@ export function openSendDialog() {
       bynNo: quote.bynNo,
       bynYes: quote.bynYes,
       pyro: pyroInput.checked, // Telegram shows only the total that matches it
-      robinson: defaultPlace.checked,
-      fountains: doublePyro.checked,
+      robinson: store.get().robinson,
+      fountains: store.get().fountains,
       rate: store.get().rate || null,
       rateDate: store.get().rateDate,
       weather: weatherFor(store.get().forecast, dateInput.value),

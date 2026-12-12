@@ -22,6 +22,10 @@ export const mainBlock = document.querySelector('.main');
 
 // App data that the page reacts to: change it with store.set(), listen with store.watch()
 export const store = createStore({
+  // What the user typed and ticked; the start values come from the page (the browser may restore them)
+  text: input.value,
+  robinson: defaultPlace.checked,
+  fountains: doublePyro.checked,
   rate: undefined, // official NBRB USD rate; undefined until it arrives
   rateDate: '',
   rateStatus: 'loading', // 'loading' | 'ok' | 'error'
