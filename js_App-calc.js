@@ -29,7 +29,6 @@ import {
   rateChip,
   topbar,
   mainBlock,
-  state,
   store,
 } from './state.js';
 
@@ -67,10 +66,9 @@ function priceCards({ usdNo, usdYes, bynNo, bynYes }) {
 
 function breakdownBlock(rows) {
   const details = el('details', 'breakdown');
-  if (state.breakdownOpen === null) state.breakdownOpen = window.innerHeight >= LAYOUT.BREAKDOWN_OPEN_MIN_HEIGHT;
-  details.open = state.breakdownOpen;
+  details.open = store.get().breakdownOpen;
   details.addEventListener('toggle', () => {
-    state.breakdownOpen = details.open;
+    store.set({ breakdownOpen: details.open }); // kept for the next quote
     fitResult();
   });
   details.appendChild(el('summary', 'breakdown__summary', 'Price breakdown'));
@@ -154,6 +152,11 @@ store.watch(
 );
 // First render (the empty-state hint), then again for every new quote
 store.watch((s) => s.quote, renderResult);
+// The breakdown on the screen follows the store (its toggle event writes the same value back: no change)
+store.watch((s) => s.breakdownOpen, (open) => {
+  const details = output.querySelector('.breakdown');
+  if (details) details.open = open;
+});
 defaultPlaceFocus.addEventListener('fullscreenchange', () => {
   input.focus();
 });
