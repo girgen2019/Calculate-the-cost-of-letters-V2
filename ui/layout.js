@@ -31,3 +31,9 @@ export function fitUnderHeader({ topbar, mainBlock, output }, windowHeight = win
 export function breakdownStartsOpen(windowHeight) {
   return windowHeight >= LAYOUT.BREAKDOWN_OPEN_MIN_HEIGHT;
 }
+
+// One resize handler for the whole page: fitUnderHeader already refits the result,
+// so a second handler only for the result would count it twice on every resize
+export function initLayout(page, win = window) {
+  win.addEventListener('resize', () => fitUnderHeader(page, win.innerHeight));
+}

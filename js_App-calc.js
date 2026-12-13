@@ -11,7 +11,7 @@ import { el } from './lib/dom.js';
 import { dayWeather } from './domain/weather.js';
 import { openSendDialog } from './ui/send-dialog.js';
 import { initModeSwitch } from './ui/mode-switch.js';
-import { fitResult, fitUnderHeader } from './ui/layout.js';
+import { fitResult, fitUnderHeader, initLayout } from './ui/layout.js';
 import {
   input,
   clearButton,
@@ -36,6 +36,7 @@ initModeSwitch();
 
 // The blocks ui/layout.js sizes: the fixed header, the form under it and the result
 const page = { topbar, mainBlock, output };
+initLayout(page);
 
 // The fields only write to the store; the page reacts in the store.watch calls below
 function onOptionChange(e) {
@@ -108,7 +109,6 @@ function renderResult(quote) {
   fitResult(output);
 }
 
-window.addEventListener('resize', () => fitResult(output));
 
 function addHeart() {
   store.set({ text: store.get().text + HEART });
@@ -188,7 +188,6 @@ function showRate() {
   fitUnderHeader(page);
 }
 
-window.addEventListener('resize', () => fitUnderHeader(page));
 // The rate chip follows the store (this first call also fits the page under the header)
 store.watch((s) => [s.rateStatus, s.rate, s.rateDate].join('|'), showRate);
 

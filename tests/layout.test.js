@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { LAYOUT } from '../config.js';
-import { resultMaxHeight, fitResult, headerPadding, fitUnderHeader, breakdownStartsOpen } from '../ui/layout.js';
+import { resultMaxHeight, fitResult, headerPadding, fitUnderHeader, initLayout, breakdownStartsOpen } from '../ui/layout.js';
 
 test('the result block reaches down to the bottom of the window, minus the gap', () => {
   // 900 px window, result starts at 300 px: 900 - 300 - 16 = 584
@@ -63,4 +63,21 @@ test('fitUnderHeader moves the form below the header and refits the result', () 
   fitUnderHeader({ topbar, mainBlock, output }, 900);
   assert.equal(mainBlock.style.paddingTop, '116px');
   assert.equal(output.style.maxHeight, 900 - 316 - LAYOUT.RESULT_BOTTOM_GAP + 'px');
+});
+
+test('initLayout adds one resize handler that refits the header gap and the result', () => {
+  const handlers = [];
+  const win = { innerHeight: 900, addEventListener: (type, fn) => handlers.push({ type, fn }) };
+  const page = {
+    topbar: { offsetHeight: 56 },
+    mainBlock: { style: { paddingTop: '' } },
+    output: { style: { maxHeight: '' }, getBoundingClientRect: () => ({ top: 300 }) },
+  };
+  initLayout(page, win);
+  assert.deepEqual(handlers.map((h) => h.type), ['resize']);
+  // the window gets lower: one resize sets both the form padding and the result height
+  win.innerHeight = 800;
+  handlers[0].fn();
+  assert.equal(page.mainBlock.style.paddingTop, '68px');
+  assert.equal(page.output.style.maxHeight, 800 - 300 - LAYOUT.RESULT_BOTTOM_GAP + 'px');
 });
