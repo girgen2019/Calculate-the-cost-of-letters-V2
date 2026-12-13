@@ -65,11 +65,16 @@ Everything the owner may want to change is in **`config.js`**; the code reads it
 | Time between two sends, file size limits, music length, upload retries | `SEND_COOLDOWN_MS`, `MAX_AUDIO_MB`, `MAX_IMAGE_MB`, `MAX_MUSIC_LENGTH`, `UPLOAD_*` |
 | The Telegram relay address | `TELEGRAM_RELAY_URL` |
 | Venue coordinates and forecast length | `ROBINSON_CLUB`, `FORECAST_DAYS` |
+| Page sizes: gap under the header, gap at the bottom of the result, the smallest result height, the window height from which the price breakdown starts open | `LAYOUT` (`HEADER_GAP`, `RESULT_BOTTOM_GAP`, `RESULT_MIN_HEIGHT`, `BREAKDOWN_OPEN_MIN_HEIGHT`) |
 
 After changing a price, also update the formula and the example above and the expected numbers in
 `tests/quote.test.js` and `tests/quote-formula.test.js`: the tests keep the formula written separately on purpose,
 so `npm test` fails until they are updated. The relay has its own copy of the limits (`MAX_AUDIO_MB`, `MAX_IMAGE_MB`,
 `MAX_MUSIC_LENGTH` at the top of `telegram-relay/Code.gs`): change both and publish a new relay version.
+
+After changing a size in `LAYOUT`, update the expected pixels in `tests/layout.test.js` (for example `584px` for
+a 900 px window, `68px` under a 56 px header): they are written out on purpose, so a changed size is noticed.
+The sizes are used only in `ui/layout.js`; the page needs `npm run bump` like after any other change.
 
 ## Checking letters
 
@@ -184,13 +189,15 @@ one place, the import map in `index.html`. Without `npm run bump` visitors may k
 npm test
 ```
 
-49 tests, no browser: they import the pure logic from `domain/` and `lib/`.
+63 tests, no browser: they import the pure logic from `domain/` and `lib/`, and `ui/layout.js` with stand-in
+page elements (plain objects with only the fields it reads and writes).
 
 | Test file | Tests | What it checks |
 |---|---|---|
 | `tests/quote.test.js` | 11 | prices for every option combination, no rate, the Telegram counts text, breakdown rows that add up to the totals, ❤️ and emoji prices |
 | `tests/quote-formula.test.js` | 2 | `calculateQuote()` against the formula above on 500 random inscriptions, option sets and rates (a fixed seed, so a failure can be repeated); a price never goes down when a letter, a heart or an option is added |
 | `tests/quote-store.test.js` | 5 | the quote in the store follows the text, the options and the rate, and is not counted again for other fields |
+| `tests/layout.test.js` | 14 | the result height down to the window bottom and no limit under 260 px, the gap under the header, the breakdown open from 900 px, one resize handler, the breakdown following the store (no loop, nothing breaks before the first quote), the cursor back in the field after leaving fullscreen |
 | `tests/store.test.js` | 6 | `set`, `subscribe`, `watch`, no call without a real change, a value counted inside a listener |
 | `tests/inscription.test.js` | 9 | letters, hearts, spaces, upper case, a phone heart ❤️, emoji as one unit |
 | `tests/letters-stock.test.js` | 8 | letters in stock / missing, extra copies of a letter, ❤️ and emoji as one tile |
