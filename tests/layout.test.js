@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { LAYOUT } from '../config.js';
-import { resultMaxHeight, headerPadding, breakdownStartsOpen } from '../ui/layout.js';
+import { resultMaxHeight, fitResult, headerPadding, breakdownStartsOpen } from '../ui/layout.js';
 
 test('the result block reaches down to the bottom of the window, minus the gap', () => {
   // 900 px window, result starts at 300 px: 900 - 300 - 16 = 584
@@ -38,4 +38,14 @@ test('the price breakdown starts open only on windows at least 900 px tall', () 
   assert.equal(breakdownStartsOpen(900), true); // exactly the threshold
   assert.equal(breakdownStartsOpen(899), false);
   assert.equal(breakdownStartsOpen(768), false); // laptop
+});
+
+test('fitResult sets the height limit on the result block, and removes it when there is no room', () => {
+  // a stand-in for the result element: only what fitResult reads and writes
+  const output = { style: { maxHeight: '' }, getBoundingClientRect: () => ({ top: 300 }) };
+  fitResult(output, 900);
+  assert.equal(output.style.maxHeight, '584px');
+  // the window got lower (phone turned to landscape): the old limit is removed, not kept
+  fitResult(output, 400);
+  assert.equal(output.style.maxHeight, '');
 });

@@ -11,6 +11,11 @@ export function resultMaxHeight(windowHeight, resultTop) {
   return free >= LAYOUT.RESULT_MIN_HEIGHT ? free + 'px' : '';
 }
 
+// Applies resultMaxHeight to the result block (window height is a parameter only for the tests)
+export function fitResult(output, windowHeight = window.innerHeight) {
+  output.style.maxHeight = resultMaxHeight(windowHeight, output.getBoundingClientRect().top);
+}
+
 // The header is fixed on top of the page: the form starts below it, plus a small gap
 export function headerPadding(headerHeight) {
   return headerHeight + LAYOUT.HEADER_GAP + 'px';

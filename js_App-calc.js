@@ -12,7 +12,7 @@ import { el } from './lib/dom.js';
 import { dayWeather } from './domain/weather.js';
 import { openSendDialog } from './ui/send-dialog.js';
 import { initModeSwitch } from './ui/mode-switch.js';
-import { resultMaxHeight, headerPadding } from './ui/layout.js';
+import { fitResult, headerPadding } from './ui/layout.js';
 import {
   input,
   clearButton,
@@ -70,7 +70,7 @@ function breakdownBlock(rows) {
   details.open = store.get().breakdownOpen;
   details.addEventListener('toggle', () => {
     store.set({ breakdownOpen: details.open }); // kept for the next quote
-    fitResult();
+    fitResult(output);
   });
   details.appendChild(el('summary', 'breakdown__summary', 'Price breakdown'));
   const table = el('div', 'breakdown__rows');
@@ -103,14 +103,10 @@ function inscriptionBlock(chars, { letters, hearts, units }) {
 function renderResult(quote) {
   if (!quote) output.replaceChildren(el('p', 'result__empty', 'Type an inscription to see the price'));
   else output.replaceChildren(priceCards(quote.prices), breakdownBlock(quote.breakdown), inscriptionBlock(quote.chars, quote.counts));
-  fitResult();
+  fitResult(output);
 }
 
-// The result block takes the free height down to the bottom of the window (the rule is in ui/layout.js)
-function fitResult() {
-  output.style.maxHeight = resultMaxHeight(window.innerHeight, output.getBoundingClientRect().top);
-}
-window.addEventListener('resize', fitResult);
+window.addEventListener('resize', () => fitResult(output));
 
 function addHeart() {
   store.set({ text: store.get().text + HEART });
@@ -192,7 +188,7 @@ function showRate() {
 
 function fitUnderHeader() {
   mainBlock.style.paddingTop = headerPadding(topbar.offsetHeight);
-  fitResult();
+  fitResult(output);
 }
 window.addEventListener('resize', fitUnderHeader);
 // The rate chip follows the store (this first call also fits the page under the header)
