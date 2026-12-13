@@ -37,3 +37,15 @@ export function breakdownStartsOpen(windowHeight) {
 export function initLayout(page, win = window) {
   win.addEventListener('resize', () => fitUnderHeader(page, win.innerHeight));
 }
+
+// The price breakdown on the screen follows store.breakdownOpen. Its own toggle event
+// writes the same value back to the store: nothing changes, so there is no loop
+export function keepBreakdownInSync(store, output) {
+  return store.watch(
+    (s) => s.breakdownOpen,
+    (open) => {
+      const details = output.querySelector('.breakdown');
+      if (details) details.open = open;
+    }
+  );
+}

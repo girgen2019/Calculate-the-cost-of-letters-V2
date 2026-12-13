@@ -11,7 +11,7 @@ import { el } from './lib/dom.js';
 import { dayWeather } from './domain/weather.js';
 import { openSendDialog } from './ui/send-dialog.js';
 import { initModeSwitch } from './ui/mode-switch.js';
-import { fitResult, fitUnderHeader, initLayout } from './ui/layout.js';
+import { fitResult, fitUnderHeader, initLayout, keepBreakdownInSync } from './ui/layout.js';
 import {
   input,
   clearButton,
@@ -142,11 +142,8 @@ store.watch((s) => s.text, (text) => {
 keepQuoteCounted(store);
 // First render (the empty-state hint), then again for every new quote
 store.watch((s) => s.quote, renderResult);
-// The breakdown on the screen follows the store (its toggle event writes the same value back: no change)
-store.watch((s) => s.breakdownOpen, (open) => {
-  const details = output.querySelector('.breakdown');
-  if (details) details.open = open;
-});
+// The breakdown on the screen follows the store
+keepBreakdownInSync(store, output);
 defaultPlaceFocus.addEventListener('fullscreenchange', () => {
   input.focus();
 });
