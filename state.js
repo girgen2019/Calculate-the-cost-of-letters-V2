@@ -1,6 +1,6 @@
 /** @format */
 import { createStore } from './lib/store.js';
-import { LAYOUT } from './config.js';
+import { breakdownStartsOpen } from './ui/layout.js';
 
 export const input = document.getElementById('input');
 export const clearButton = document.getElementById('inputClear');
@@ -35,5 +35,5 @@ export const store = createStore({
   weatherDay: '', // the day picked in the weather chip, YYYY-MM-DD
   quote: null, // calculateQuote() for the text, options and rate; counted by a store.watch
   // "Price breakdown" open or closed; open by default only on a tall enough screen
-  breakdownOpen: window.innerHeight >= LAYOUT.BREAKDOWN_OPEN_MIN_HEIGHT,
+  breakdownOpen: breakdownStartsOpen(window.innerHeight),
 });

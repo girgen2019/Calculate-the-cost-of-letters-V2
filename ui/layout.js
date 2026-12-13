@@ -15,3 +15,8 @@ export function resultMaxHeight(windowHeight, resultTop) {
 export function headerPadding(headerHeight) {
   return headerHeight + LAYOUT.HEADER_GAP + 'px';
 }
+
+// The price breakdown starts open only on tall windows; on smaller ones it starts closed
+export function breakdownStartsOpen(windowHeight) {
+  return windowHeight >= LAYOUT.BREAKDOWN_OPEN_MIN_HEIGHT;
+}
