@@ -18,7 +18,6 @@ import {
   sendButton,
   output,
   defaultPlace,
-  defaultPlaceFocus,
   doublePyro,
   heartClick,
   weatherDate,
@@ -144,7 +143,7 @@ keepQuoteCounted(store);
 store.watch((s) => s.quote, renderResult);
 // The breakdown on the screen follows the store
 keepBreakdownInSync(store, output);
-focusAfterFullscreen(defaultPlaceFocus, input);
+focusAfterFullscreen(document, input);
 
 // =====API
 

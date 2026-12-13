@@ -7,7 +7,6 @@ export const clearButton = document.getElementById('inputClear');
 export const sendButton = document.getElementById('inputSend');
 export const output = document.getElementById('output');
 export const defaultPlace = document.getElementById('robinson');
-export const defaultPlaceFocus = document.querySelector('.container__controls');
 export const doublePyro = document.getElementById('double');
 export const heartClick = document.getElementById('heart');
 export const modeSwitch = document.querySelector('.mode-switch');

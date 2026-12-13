@@ -50,8 +50,11 @@ export function keepBreakdownInSync(store, output) {
   );
 }
 
-// Moved as it was: puts the cursor back into the inscription field on a fullscreenchange
-// of the controls block (the ❤ button and the two toggles)
-export function focusAfterFullscreen(controls, input) {
-  controls.addEventListener('fullscreenchange', () => input.focus());
+// After leaving fullscreen (e.g. the background video opened fullscreen) the cursor goes back
+// into the inscription field. The event is listened to on the document: an element only gets it
+// when it or something inside it goes fullscreen. Browser F11 is not this mode: no event then
+export function focusAfterFullscreen(doc, input) {
+  doc.addEventListener('fullscreenchange', () => {
+    if (!doc.fullscreenElement) input.focus();
+  });
 }

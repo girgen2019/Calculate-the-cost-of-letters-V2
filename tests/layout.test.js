@@ -137,13 +137,19 @@ test('a user click writes the same value back: one change, no loop', () => {
   assert.equal(changes, 1);
 });
 
-test('focusAfterFullscreen puts the cursor back into the inscription field on fullscreenchange', () => {
+test('leaving fullscreen puts the cursor back into the inscription field; entering it does not', () => {
   const handlers = {};
-  const controls = { addEventListener: (type, fn) => (handlers[type] = fn) };
+  const doc = { fullscreenElement: null, addEventListener: (type, fn) => (handlers[type] = fn) };
   let focused = 0;
   const input = { focus: () => focused++ };
-  focusAfterFullscreen(controls, input);
+  focusAfterFullscreen(doc, input);
   assert.deepEqual(Object.keys(handlers), ['fullscreenchange']);
+  // entering fullscreen: something is fullscreen now, the field is not focused
+  doc.fullscreenElement = { tagName: 'VIDEO' };
+  handlers.fullscreenchange();
+  assert.equal(focused, 0);
+  // leaving it: nothing is fullscreen, the cursor goes back into the field
+  doc.fullscreenElement = null;
   handlers.fullscreenchange();
   assert.equal(focused, 1);
 });
