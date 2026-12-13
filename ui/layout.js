@@ -10,3 +10,8 @@ export function resultMaxHeight(windowHeight, resultTop) {
   const free = windowHeight - resultTop - LAYOUT.RESULT_BOTTOM_GAP;
   return free >= LAYOUT.RESULT_MIN_HEIGHT ? free + 'px' : '';
 }
+
+// The header is fixed on top of the page: the form starts below it, plus a small gap
+export function headerPadding(headerHeight) {
+  return headerHeight + LAYOUT.HEADER_GAP + 'px';
+}

@@ -12,7 +12,7 @@ import { el } from './lib/dom.js';
 import { dayWeather } from './domain/weather.js';
 import { openSendDialog } from './ui/send-dialog.js';
 import { initModeSwitch } from './ui/mode-switch.js';
-import { resultMaxHeight } from './ui/layout.js';
+import { resultMaxHeight, headerPadding } from './ui/layout.js';
 import {
   input,
   clearButton,
@@ -191,7 +191,7 @@ function showRate() {
 }
 
 function fitUnderHeader() {
-  mainBlock.style.paddingTop = topbar.offsetHeight + LAYOUT.HEADER_GAP + 'px';
+  mainBlock.style.paddingTop = headerPadding(topbar.offsetHeight);
   fitResult();
 }
 window.addEventListener('resize', fitUnderHeader);
