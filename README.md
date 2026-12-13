@@ -232,6 +232,9 @@ api/
   relay.js              requests to the Telegram relay, file type and base64
 
 ui/                     parts of the page
+  layout.js             page sizes: the form under the fixed header, the result height down to the window
+                        bottom, the breakdown open or closed, the cursor back in the field after fullscreen
+                        (takes the page elements as arguments, so it is covered by the tests)
   send-dialog.js        the "Send to Telegram" dialog: options, date, music, file, sending
   upload-toast.js       background upload of a track or picture with a status toast and retries
   letters-dialog.js     the "Letters" dialog: which letters of a word are in stock
@@ -262,9 +265,17 @@ docs/screenshot.png     screenshot for this README
                                          ➤
                                          ▼
       send dialog → api/relay.js → Google Apps Script → Telegram bot → personal messages
+
+ window resize · header taller or lower (rate / weather loaded) · new quote · breakdown opened
+                                         │
+                                   ui/layout.js
+                                         ▼
+      form padding under the header (+12 px) · result height down to the window bottom (−16 px;
+      no limit under 260 px, the page scrolls) · breakdown follows store.breakdownOpen
 ```
 
 The price formula lives only in `domain/` (no page code, covered by the tests); the page only shows its result.
+The page sizes live only in `ui/layout.js`: the main script hands it the header, the form and the result block once.
 
 ## App data (store)
 
@@ -281,7 +292,7 @@ All the app data is one object in `store` (`state.js`). The page works in two la
 | `forecast`, `forecastStatus` | Open-Meteo daily forecast; `loading` / `ok` / `error` | the Open-Meteo request |
 | `weatherDay` | the day picked in the weather chip, `YYYY-MM-DD` | the calendar |
 | `quote` | `calculateQuote()` for the text, options and rate | `keepQuoteCounted()` in `domain/quote.js` |
-| `breakdownOpen` | "Price breakdown" open or closed | the breakdown toggle |
+| `breakdownOpen` | "Price breakdown" open or closed | start: `breakdownStartsOpen()` (open on windows at least 900 px tall); then the breakdown toggle |
 
 To add a field: give it a start value in `state.js`, change it with `store.set()`, and draw it with
 `store.watch((s) => s.field, draw)`, which runs at once and then on every change. A `store.set()` made inside a
