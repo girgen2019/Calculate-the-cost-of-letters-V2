@@ -1,0 +1,12 @@
+/** @format */
+// Page layout: how much room the blocks get. Elements come in as arguments,
+// so this file does not touch the page on import and is tested in Node.
+import { LAYOUT } from '../config.js';
+
+// The result block takes the free height down to the bottom of the window;
+// only the letter tiles scroll, so the prices always stay visible.
+// Too little room (phone in landscape): no limit (''), the page scrolls instead (see CSS max-height: 520px)
+export function resultMaxHeight(windowHeight, resultTop) {
+  const free = windowHeight - resultTop - LAYOUT.RESULT_BOTTOM_GAP;
+  return free >= LAYOUT.RESULT_MIN_HEIGHT ? free + 'px' : '';
+}

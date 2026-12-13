@@ -12,6 +12,7 @@ import { el } from './lib/dom.js';
 import { dayWeather } from './domain/weather.js';
 import { openSendDialog } from './ui/send-dialog.js';
 import { initModeSwitch } from './ui/mode-switch.js';
+import { resultMaxHeight } from './ui/layout.js';
 import {
   input,
   clearButton,
@@ -105,12 +106,9 @@ function renderResult(quote) {
   fitResult();
 }
 
-// The result block takes the free height down to the bottom of the window;
-// only the letter tiles scroll, so the prices always stay visible
+// The result block takes the free height down to the bottom of the window (the rule is in ui/layout.js)
 function fitResult() {
-  const free = window.innerHeight - output.getBoundingClientRect().top - LAYOUT.RESULT_BOTTOM_GAP;
-  // Too little room (phone in landscape): no limit, the page scrolls instead (see CSS max-height: 520px)
-  output.style.maxHeight = free >= LAYOUT.RESULT_MIN_HEIGHT ? free + 'px' : '';
+  output.style.maxHeight = resultMaxHeight(window.innerHeight, output.getBoundingClientRect().top);
 }
 window.addEventListener('resize', fitResult);
 
