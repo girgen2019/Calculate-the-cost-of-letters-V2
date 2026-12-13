@@ -2,7 +2,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { LAYOUT } from '../config.js';
-import { resultMaxHeight, fitResult, headerPadding, fitUnderHeader, initLayout, breakdownStartsOpen } from '../ui/layout.js';
+import { createStore } from '../lib/store.js';
+import { resultMaxHeight, fitResult, headerPadding, fitUnderHeader, initLayout, breakdownStartsOpen, keepBreakdownInSync } from '../ui/layout.js';
 
 test('the result block reaches down to the bottom of the window, minus the gap', () => {
   // 900 px window, result starts at 300 px: 900 - 300 - 16 = 584
@@ -80,4 +81,58 @@ test('initLayout adds one resize handler that refits the header gap and the resu
   handlers[0].fn();
   assert.equal(page.mainBlock.style.paddingTop, '68px');
   assert.equal(page.output.style.maxHeight, 800 - 300 - LAYOUT.RESULT_BOTTOM_GAP + 'px');
+});
+
+// A stand-in for the result block: querySelector('.breakdown') gives the breakdown,
+// or null before the first quote (there is no breakdown on the screen yet)
+function resultWith(details) {
+  return { querySelector: (selector) => (selector === '.breakdown' ? details : null) };
+}
+
+test('the breakdown on the screen opens and closes when the store changes', () => {
+  const store = createStore({ breakdownOpen: false });
+  const details = { open: false };
+  keepBreakdownInSync(store, resultWith(details));
+  store.set({ breakdownOpen: true });
+  assert.equal(details.open, true);
+  store.set({ breakdownOpen: false });
+  assert.equal(details.open, false);
+});
+
+test('the first sync puts the store value on the screen at once', () => {
+  const store = createStore({ breakdownOpen: true });
+  const details = { open: false };
+  keepBreakdownInSync(store, resultWith(details));
+  assert.equal(details.open, true);
+});
+
+test('no quote yet (no breakdown on the screen): the store still changes, nothing breaks', () => {
+  const store = createStore({ breakdownOpen: false });
+  keepBreakdownInSync(store, resultWith(null));
+  assert.doesNotThrow(() => store.set({ breakdownOpen: true }));
+  assert.equal(store.get().breakdownOpen, true);
+});
+
+test('after unsubscribing, the breakdown no longer follows the store', () => {
+  const store = createStore({ breakdownOpen: false });
+  const details = { open: false };
+  const stop = keepBreakdownInSync(store, resultWith(details));
+  stop();
+  store.set({ breakdownOpen: true });
+  assert.equal(details.open, false);
+});
+
+test('a user click writes the same value back: one change, no loop', () => {
+  const store = createStore({ breakdownOpen: false });
+  const details = { open: false };
+  keepBreakdownInSync(store, resultWith(details));
+  let changes = 0;
+  store.subscribe(() => changes++);
+  // what the toggle event in js_App-calc.js does: the browser has opened it, the store gets the value
+  details.open = true;
+  store.set({ breakdownOpen: details.open });
+  // the sync then sets the same value on the screen; writing it back again changes nothing
+  store.set({ breakdownOpen: details.open });
+  assert.equal(details.open, true);
+  assert.equal(changes, 1);
 });
