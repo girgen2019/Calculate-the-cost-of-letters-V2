@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { LAYOUT } from '../config.js';
-import { resultMaxHeight, fitResult, headerPadding, breakdownStartsOpen } from '../ui/layout.js';
+import { resultMaxHeight, fitResult, headerPadding, fitUnderHeader, breakdownStartsOpen } from '../ui/layout.js';
 
 test('the result block reaches down to the bottom of the window, minus the gap', () => {
   // 900 px window, result starts at 300 px: 900 - 300 - 16 = 584
@@ -48,4 +48,19 @@ test('fitResult sets the height limit on the result block, and removes it when t
   // the window got lower (phone turned to landscape): the old limit is removed, not kept
   fitResult(output, 400);
   assert.equal(output.style.maxHeight, '');
+});
+
+test('fitUnderHeader moves the form below the header and refits the result', () => {
+  const topbar = { offsetHeight: 56 };
+  const mainBlock = { style: { paddingTop: '' } };
+  // the result starts lower when the form is pushed down: it reads its top after the padding is set
+  const output = { style: { maxHeight: '' }, getBoundingClientRect: () => ({ top: parseInt(mainBlock.style.paddingTop) + 200 }) };
+  fitUnderHeader({ topbar, mainBlock, output }, 900);
+  assert.equal(mainBlock.style.paddingTop, '68px');
+  assert.equal(output.style.maxHeight, 900 - 268 - LAYOUT.RESULT_BOTTOM_GAP + 'px');
+  // a taller header: the form and the result move down, the result gets less height
+  topbar.offsetHeight = 104;
+  fitUnderHeader({ topbar, mainBlock, output }, 900);
+  assert.equal(mainBlock.style.paddingTop, '116px');
+  assert.equal(output.style.maxHeight, 900 - 316 - LAYOUT.RESULT_BOTTOM_GAP + 'px');
 });

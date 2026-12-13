@@ -4,7 +4,6 @@ import {
   ROBINSON_CLUB,
   FORECAST_DAYS,
   NBRB_USD_RATE_URL,
-  LAYOUT,
 } from './config.js';
 import { keepQuoteCounted } from './domain/quote.js';
 import { HEART, isHeart } from './domain/inscription.js';
@@ -12,7 +11,7 @@ import { el } from './lib/dom.js';
 import { dayWeather } from './domain/weather.js';
 import { openSendDialog } from './ui/send-dialog.js';
 import { initModeSwitch } from './ui/mode-switch.js';
-import { fitResult, headerPadding } from './ui/layout.js';
+import { fitResult, fitUnderHeader } from './ui/layout.js';
 import {
   input,
   clearButton,
@@ -34,6 +33,9 @@ import {
 } from './state.js';
 
 initModeSwitch();
+
+// The blocks ui/layout.js sizes: the fixed header, the form under it and the result
+const page = { topbar, mainBlock, output };
 
 // The fields only write to the store; the page reacts in the store.watch calls below
 function onOptionChange(e) {
@@ -183,14 +185,10 @@ function rateParts({ rate, rateDate, rateStatus }) {
 
 function showRate() {
   rateChip.replaceChildren(...rateParts(store.get()));
-  fitUnderHeader();
+  fitUnderHeader(page);
 }
 
-function fitUnderHeader() {
-  mainBlock.style.paddingTop = headerPadding(topbar.offsetHeight);
-  fitResult(output);
-}
-window.addEventListener('resize', fitUnderHeader);
+window.addEventListener('resize', () => fitUnderHeader(page));
 // The rate chip follows the store (this first call also fits the page under the header)
 store.watch((s) => [s.rateStatus, s.rate, s.rateDate].join('|'), showRate);
 
@@ -217,7 +215,7 @@ function showForecast({ forecast, forecastStatus }) {
     weatherDate.disabled = true;
     weatherWhen.hidden = true;
     weatherInfo.replaceChildren(el('span', 'chip__muted', 'Forecast unavailable'));
-    fitUnderHeader();
+    fitUnderHeader(page);
     return;
   }
   weatherDate.min = forecast.time[0];
@@ -256,7 +254,7 @@ function showWeather(date) {
   const iconEl = el('span', 'weather__icon', day.icon);
   iconEl.title = day.text || 'Unknown';
   weatherInfo.replaceChildren(iconEl, el('b', 'chip__value', `${day.min}…${day.max}°C`), windPart(day.wind));
-  fitUnderHeader();
+  fitUnderHeader(page);
 }
 
 // "💨 22 km/h"; on phones only "💨 22" is shown (the unit is hidden by CSS)

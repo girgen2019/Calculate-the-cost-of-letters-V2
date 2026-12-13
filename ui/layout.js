@@ -21,6 +21,12 @@ export function headerPadding(headerHeight) {
   return headerHeight + LAYOUT.HEADER_GAP + 'px';
 }
 
+// The header height changes (rate or weather loaded, window resized): move the form, then refit the result under it
+export function fitUnderHeader({ topbar, mainBlock, output }, windowHeight = window.innerHeight) {
+  mainBlock.style.paddingTop = headerPadding(topbar.offsetHeight);
+  fitResult(output, windowHeight);
+}
+
 // The price breakdown starts open only on tall windows; on smaller ones it starts closed
 export function breakdownStartsOpen(windowHeight) {
   return windowHeight >= LAYOUT.BREAKDOWN_OPEN_MIN_HEIGHT;
