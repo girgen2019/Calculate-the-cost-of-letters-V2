@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { LAYOUT } from '../config.js';
 import { createStore } from '../lib/store.js';
-import { resultMaxHeight, fitResult, headerPadding, fitUnderHeader, initLayout, breakdownStartsOpen, keepBreakdownInSync } from '../ui/layout.js';
+import { resultMaxHeight, fitResult, headerPadding, fitUnderHeader, initLayout, breakdownStartsOpen, keepBreakdownInSync, focusAfterFullscreen } from '../ui/layout.js';
 
 test('the result block reaches down to the bottom of the window, minus the gap', () => {
   // 900 px window, result starts at 300 px: 900 - 300 - 16 = 584
@@ -135,4 +135,15 @@ test('a user click writes the same value back: one change, no loop', () => {
   store.set({ breakdownOpen: details.open });
   assert.equal(details.open, true);
   assert.equal(changes, 1);
+});
+
+test('focusAfterFullscreen puts the cursor back into the inscription field on fullscreenchange', () => {
+  const handlers = {};
+  const controls = { addEventListener: (type, fn) => (handlers[type] = fn) };
+  let focused = 0;
+  const input = { focus: () => focused++ };
+  focusAfterFullscreen(controls, input);
+  assert.deepEqual(Object.keys(handlers), ['fullscreenchange']);
+  handlers.fullscreenchange();
+  assert.equal(focused, 1);
 });

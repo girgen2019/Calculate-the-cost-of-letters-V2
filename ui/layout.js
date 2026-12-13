@@ -49,3 +49,9 @@ export function keepBreakdownInSync(store, output) {
     }
   );
 }
+
+// Moved as it was: puts the cursor back into the inscription field on a fullscreenchange
+// of the controls block (the ❤ button and the two toggles)
+export function focusAfterFullscreen(controls, input) {
+  controls.addEventListener('fullscreenchange', () => input.focus());
+}

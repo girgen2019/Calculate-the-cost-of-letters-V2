@@ -11,7 +11,7 @@ import { el } from './lib/dom.js';
 import { dayWeather } from './domain/weather.js';
 import { openSendDialog } from './ui/send-dialog.js';
 import { initModeSwitch } from './ui/mode-switch.js';
-import { fitResult, fitUnderHeader, initLayout, keepBreakdownInSync } from './ui/layout.js';
+import { fitResult, fitUnderHeader, initLayout, keepBreakdownInSync, focusAfterFullscreen } from './ui/layout.js';
 import {
   input,
   clearButton,
@@ -144,9 +144,7 @@ keepQuoteCounted(store);
 store.watch((s) => s.quote, renderResult);
 // The breakdown on the screen follows the store
 keepBreakdownInSync(store, output);
-defaultPlaceFocus.addEventListener('fullscreenchange', () => {
-  input.focus();
-});
+focusAfterFullscreen(defaultPlaceFocus, input);
 
 // =====API
 
